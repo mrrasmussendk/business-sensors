@@ -1,0 +1,106 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "api",
+    "name",
+    "version",
+    "input",
+    "judge",
+    "output"
+  ],
+  "properties": {
+    "api": {
+      "const": "dora/impact-v1"
+    },
+    "name": {
+      "type": "string",
+      "pattern": "\\S"
+    },
+    "version": {
+      "type": "string",
+      "pattern": "\\S"
+    },
+    "input": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "start",
+        "check",
+        "restore",
+        "contact",
+        "review"
+      ],
+      "properties": {
+        "start": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "check": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "restore": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "contact": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "review": {
+          "type": "string",
+          "pattern": "\\S"
+        }
+      }
+    },
+    "judge": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "daily_calls",
+        "question"
+      ],
+      "properties": {
+        "daily_calls": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 10000
+        },
+        "question": {
+          "type": "string",
+          "pattern": "\\S"
+        }
+      }
+    },
+    "output": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "issue",
+        "review",
+        "urgent",
+        "major"
+      ],
+      "properties": {
+        "issue": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "review": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "urgent": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "major": {
+          "type": "string",
+          "pattern": "\\S"
+        }
+      }
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema"
+}

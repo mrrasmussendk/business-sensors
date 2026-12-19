@@ -103,3 +103,11 @@ jobs:
       - run: docker compose -f compose.d37.yaml up --build --exit-code-from d37
       - if: always()
         run: docker compose -f compose.d37.yaml down -v
+  customer-impact:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker compose -f compose.impact.yaml up --build --exit-code-from impact
+      - if: always()
+        run: docker compose -f compose.impact.yaml down -v

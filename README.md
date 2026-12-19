@@ -2,14 +2,59 @@
 
 A business sensor watches for a specific problem and tells someone when it deserves attention. It starts working when new information arrives. Nobody has to remember to ask a chatbot.
 
-Imagine you work at a bank. Here are three questions the bank wants answered.
+Imagine you work at a bank. Here are four questions the bank wants answered.
 
+- [Customer impact · Can support conversations change an incident classification?](#customer-impact)
 - [D37 · Did the recovery drill really prove what the report says?](#d37-recovery-drills)
 - [D39 · Could a supplier now stop us issuing mortgages?](#d39-supplier-risk)
 - [D11 · Could two closed tickets be one bigger problem?](#d11-recurring-incidents)
 - [How do we connect our own systems?](#how-do-we-connect-our-own-systems)
 
 D37, D39 and D11 are project names for examples inspired by the EU Digital Operational Resilience Act (DORA). Each can produce a **finding**, a message for someone to investigate. The bank makes the final decision.
+
+## Customer impact
+
+**IT sees a payment outage. Support sees employers who cannot pay staff. Who connects the two?**
+
+A bank's payroll approval screen freezes when the second signer approves a batch.
+Support receives “Vi kan ikke godkende vores lønudbetalinger.” The customer never
+mentions the incident number. The sensor brings relevant conversations to the
+incident lead while IT works on recovery.
+
+```mermaid
+sequenceDiagram
+    participant IT as Monitoring
+    participant S as Sensor
+    participant CRM as Support
+    participant AI as Model
+    participant R as Incident lead
+    IT->>S: Payroll approvals unavailable
+    CRM->>S: Redacted messages and client IDs
+    S->>AI: Symptom and unfamiliar text only
+    AI-->>S: Related, unrelated or uncertain
+    S->>R: Review complaint references
+    IT->>S: Still down after two hours
+    S->>R: Urgent reassessment
+    R->>S: Confirm repeated complaints and visibility
+    S->>R: Major incident criteria met on this path
+```
+
+Run the three simulations with Redis Streams. The default uses scripted labels
+and a simulated reviewer. It needs no API key.
+
+```sh
+docker compose -f compose.impact.yaml up --build --exit-code-from impact
+docker compose -f compose.impact.yaml down -v
+```
+
+| Same 127-minute outage and 300 contacts | Result on this path |
+| --- | --- |
+| A · Enquiries and complaints about other issues | No escalation |
+| B · Related complaints from 167 employers | Review → urgent → major after confirmation |
+| C · The same complaints from one employer | No escalation |
+
+[Run with a live model, see the evidence and connect your systems](packs/dora/IMPACT.md)
+or [inspect the YAML](packs/dora/impact.yaml). No report is sent to a regulator.
 
 ## D37 recovery drills
 

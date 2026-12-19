@@ -36,13 +36,13 @@ def run(rows, *, live=False, judge="a", redis_url=None):
         return [r for e in rows for r in host.ingest(e)]
 
 
-def via_redis(rows, host, url):
+def via_redis(rows, host, url, group="d37"):
     import redis
-    prefix = "d37:" + uuid4().hex
+    prefix = group + ":" + uuid4().hex
     source, target = prefix + ":input", prefix + ":findings"
 
     def connect():
-        return RedisStreams.connect(url, source, target, group="d37", consumer="demo")
+        return RedisStreams.connect(url, source, target, group=group, consumer="demo")
 
     trace = []
     with redis.Redis.from_url(url) as client:
@@ -53,7 +53,7 @@ def via_redis(rows, host, url):
             count = run_worker(host, connect(), limit=len(rows), stop_when_idle=True,
                                on_result=trace.append)
             findings = [json.loads(v[b"payload"]) for _, v in client.xrange(target)]
-            if (count != len(rows) or host.pending() or client.xpending(source, "d37")["pending"]
+            if (count != len(rows) or host.pending() or client.xpending(source, group)["pending"]
                     or findings != [r for r in trace if "finding_id" in r]):
                 raise RuntimeError("Incomplete Redis delivery")
         finally:

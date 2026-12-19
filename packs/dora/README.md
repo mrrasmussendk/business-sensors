@@ -7,6 +7,7 @@ your legal obligations.
 
 | Question | Trigger | Evidence | Who acts |
 | --- | --- | --- | --- |
+| [Customer impact · Are employers complaining about this outage?](IMPACT.md) | Outage, contact, monitoring update or review | Service mapping, downtime and redacted messages | Incident lead |
 | [D37 · Did the exercise test the claim?](D37.md) | Report finalised | Plan, claim, activity log and selected supporting records | Continuity owner |
 | [D39 · Has use changed before the inventory was updated?](SIGNALS.md) | Usage growth or operational changes | Recent workflow metrics, approved scope and current catalogue | Product owner and third-party risk |
 | [D39 · Has the business outgrown the supplier assessment?](D39.md) | A new approval or a changed dependency | The last approved use and the previous and current uses | Software owner and third-party risk |
@@ -44,6 +45,7 @@ Deliver events in availability order per tenant.
 
 | Sensor | Example entity key | Keep together |
 | --- | --- | --- |
+| Customer impact | `INC-42` | One continuous service outage and its contacts, checks and review |
 | D37 | `DR-01-v1` | Objective, report, operator log and selected attachments for one exercise version |
 | D39 | `DocCloud:agreement-42:pdf` | All snapshots for that supplier agreement and service |
 | D11 | `payments` | All incidents and review triggers for that service |
