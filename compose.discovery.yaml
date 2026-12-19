@@ -1,0 +1,20 @@
+services:
+  openlore:
+    build: ./packs/dora/forgotten_lessons
+    volumes:
+      - ./packs/dora/discovery/knowledge:/knowledge:ro
+    network_mode: none
+    healthcheck:
+      test: ["CMD", "python", "-c", "import socket; socket.create_connection(('127.0.0.1',8080),1).close()"]
+      interval: 1s
+      timeout: 2s
+      retries: 20
+  discovery:
+    build: .
+    network_mode: service:openlore
+    depends_on:
+      openlore:
+        condition: service_healthy
+    environment:
+      OPENLORE_ORIGIN: http://127.0.0.1:8080
+    command: ["python", "-B", "-m", "business_sensors_dora.discovery.demo"]

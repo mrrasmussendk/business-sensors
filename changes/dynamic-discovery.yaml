@@ -1,0 +1,15 @@
+id: dynamic-discovery
+reason: feature
+actor: mrrasmussendk
+acceptance:
+  - Discover approved lessons across services from configured collections without per-lesson YAML.
+  - Combine deterministic text and dependency ranking with semantic model selection and cited judgments.
+  - Freeze scoped evidence for offline replay and flag missing or invalid evidence for review.
+  - Demonstrate a cross-team match with optional OpenLore, Docker and sequence diagrams while preserving v0.4.
+delta:
+  add: []
+  remove: []
+tests:
+  modify:
+    - {test: tests/test_extensions.py, reason: Include dynamic discovery in pack catalogue and replay coverage}
+  delete: []
