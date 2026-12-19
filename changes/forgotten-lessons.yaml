@@ -1,0 +1,15 @@
+id: forgotten-lessons
+reason: feature
+actor: mrrasmussendk
+acceptance:
+  - Offer optional read-only OpenLore knowledge without requiring it for replay.
+  - Flag forgotten recovery lessons and escalate incomplete evidence for review.
+  - Ship a YAML pack, reproducible Docker example and sequence diagrams for v0.4.
+  - Verify scoped evidence, offline playback and provider failures.
+delta:
+  add: []
+  remove: []
+tests:
+  modify:
+    - {test: tests/test_extensions.py, reason: Include the fifth DORA pack in catalogue discovery}
+  delete: []
