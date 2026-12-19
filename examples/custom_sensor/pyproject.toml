@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "stock-alert-example"
+version = "1.0.0"
+requires-python = ">=3.10"
+dependencies = ["business-sensors[yaml]>=0.3.0a1"]
+
+[project.entry-points."business_sensors.extensions"]
+warehouse = "stock_alert:register"
+
+[tool.setuptools]
+include-package-data = false
+packages = ["stock_alert"]
+
+[tool.setuptools.package-data]
+stock_alert = ["schema.json", "sensor.yaml", "fixtures/*.jsonl"]
+
+[tool.pyright]
+typeCheckingMode = "strict"

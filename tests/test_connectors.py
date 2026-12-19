@@ -43,7 +43,7 @@ class Connectors(unittest.TestCase):
     def test_snapshot(self):
         meta = json.loads((HERE / "inventory.json").read_text())
         connector = Connector(HERE / "inventory.yaml")
-        raw = (HERE.parents[1] / "packs/dora/inventory.csv").read_text()
+        raw = (HERE.parents[1] / "packs/dora/supplier_drift/fixtures/inventory.csv").read_text()
         self.assertEqual(len(connector.events(io.StringIO(raw), metadata=meta)[0].data["functions"]), 2)
         for patch in ({"complete": False}, {"row_count": 1}, {"row_count": True}):
             with self.assertRaises(ValueError):

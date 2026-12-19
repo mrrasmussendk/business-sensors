@@ -119,9 +119,10 @@ tests:
   # should run only the files in $GATE_TEST_FILES when that is not empty. `c-lean check` runs it
   # once for the suite, once per mutant of the changed lines, and once instrumented for traces.
   commands:
-    python: "gate-python unittest --start tests"
+    python: ".venv/bin/python -m gate_python unittest --start tests"
   # Per language: run once in a fresh checkout before the tests (restore, install).
-  setup: {}
+  setup:
+    python: "python -m venv --without-pip --system-site-packages .venv && .venv/bin/python -m pip install --no-deps --no-build-isolation -e ."
 judge:
   mode: advisory
   votes: 5

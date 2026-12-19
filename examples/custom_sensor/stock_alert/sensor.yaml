@@ -1,0 +1,4 @@
+# yaml-language-server: $schema=./schema.json
+api: warehouse/stock-v1
+name: stock-alert
+minimum: 10

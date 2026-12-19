@@ -1,0 +1,16 @@
+"""DORA extension provider. No dependency on demo code."""
+from pathlib import Path
+from business_sensors import Registry
+
+
+def register(registry: Registry):
+    from .customer_impact import sensor as impact
+    from .recurring_incidents import sensor as incidents
+    from .recovery_testing import sensor as recovery
+    from .supplier_drift import sensor as supplier
+
+    for api, module in (("dora/impact-v1", impact), ("dora/d11-v1", incidents),
+                        ("dora/d37-v1", recovery), ("dora/d39-v1", supplier)):
+        folder = Path(module.__file__).parent
+        registry.register(api, folder / "schema.json", module.compile_sensor)
+        registry.add_pack(f"dora/{folder.name}", folder)

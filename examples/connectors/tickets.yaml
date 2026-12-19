@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=../../business_sensors/connector.schema.json
+# yaml-language-server: $schema=../../src/business_sensors/extensions/connector.schema.json
 api: connectors/v1
 format: jsonl
 tenant: demo-bank
