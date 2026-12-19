@@ -1,0 +1,41 @@
+name: C-Lean
+on: pull_request
+permissions:
+  contents: read
+
+jobs:
+  gate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: "10.0.x"
+      - uses: actions/checkout@v6
+        with:
+          repository: mrrasmussendk/C-lean
+          ref: 8fa42fc7ab0f90f1afcdf98e1575381418d199ec
+          path: .harness-src
+          persist-credentials: false
+      - name: Build pinned C-Lean and install Python dependencies
+        run: |
+          mv .harness-src "$RUNNER_TEMP/c-lean"
+          dotnet build "$RUNNER_TEMP/c-lean/core/src/Gate" -c Release
+          echo "$RUNNER_TEMP/c-lean/core/bin" >> "$GITHUB_PATH"
+          echo "$RUNNER_TEMP/c-lean/packages/python/bin" >> "$GITHUB_PATH"
+          python -m pip install 'PyYAML>=6,<7' 'jsonschema>=4.18,<5'
+      - name: Check declarations and evaluate the full change
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+        run: |
+          gate doctor
+          gate policy check
+          gate check --base "$BASE"

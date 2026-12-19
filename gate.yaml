@@ -1,0 +1,140 @@
+spec: 1.0
+languages: [python]
+implementers: [agent-bot]
+# Set to true to require a non-implementer's approval before implementation.
+# Run `c-lean instructions` after changing this setting.
+require_human_approval: false
+# Configuring GitHub reviews also requires approval, regardless of the flag. Use github.com logins and protect the target branch.
+# approvals:
+#   repository: owner/project
+#   reviewers: [alice, bob]
+#   required: 1
+paths:
+  tests: ["**/tests/**", "**/*.Tests/**", "**/*Tests.cs", "**/*.test.ts", "**/*.spec.ts", "**/test_*.py", "**/*_test.py"]
+  generated: ["**/generated/**", "**/*.g.cs", "**/*.generated.*"]
+  # Folders and files the gate leaves alone, e.g. [legacy, "src/Migrations", "**/vendor"].
+  # The file .c-leanignore, one entry per line, adds to this list.
+  excluded: []
+packages:
+  python: {version: 0.1.0}
+# Every rule the gate enforces, each under a line that says what it asks for.
+# To change a rule, edit its line:
+#   limit      the number the rule measures against
+#   severity   block   the change cannot merge
+#              warn    a human must acknowledge it
+#              report  recorded, never stops a change
+#              off     the rule is not enforced
+# SLOC means lines of code: blank lines and comments are not counted.
+# `c-lean rules` shows what applies now; `c-lean explain <ID>` says how to fix a finding.
+rules:
+
+  # ---- Size and shape ----
+  # Function body SLOC must not exceed the limit
+  SZ01: {limit: 30, severity: block}
+  # Cognitive complexity of a function must not exceed the limit
+  SZ02: {limit: 15, severity: block}
+  # Nesting depth of control structures in a function must not exceed the limit
+  SZ03: {limit: 3, severity: block}
+  # A function must not declare more parameters than the limit
+  SZ04: {limit: 4, severity: block}
+  # Type SLOC must not exceed the limit
+  SZ05: {limit: 200, severity: warn}
+  # A source line must not exceed the limit in characters
+  SZ06: {limit: 120, severity: report}
+
+  # ---- Arguments ----
+  # Flag parameter: a boolean or enum parameter must not be the condition of a branch in the function body
+  AR01: {severity: block}
+  # Output parameter: a function must not return data by writing through a parameter. Exempt: the language's standard try-parse pattern
+  AR02: {severity: block}
+
+  # ---- Side effects ----
+  # Effect APIs (clock, file system, network, console, randomness, environment, mutable global state) may be called only inside components marked as effect components in the architecture model
+  FX01: {severity: block}
+  # Command-query separation: a function that returns a value must not assign to instance, static or module state
+  FX02: {severity: warn}
+  # A function must not mutate an object it received as an argument
+  FX03: {severity: warn}
+
+  # ---- Duplication ----
+  # A change must not introduce a statement sequence whose normalized hash equals another sequence in production code
+  DU01: {limit: 6, severity: block}
+
+  # ---- Error handling ----
+  # A catch block must not be empty and must not only log
+  ER01: {severity: block}
+  # Null must not be returned or passed where the type system can express absence. The language's strict null checking is enabled with its warnings as errors
+  ER02: {severity: block}
+  # A function with side effects must not signal failure through a boolean or integer return value
+  ER03: {severity: report}
+
+  # ---- Coupling ----
+  # Law of Demeter: a member-access chain must not pass through more than one behavioural object defined in the solution. Exempt: data records, standard-library types, fluent calls returning the receiver's type
+  CP01: {limit: 1, severity: warn}
+
+  # ---- Dead code ----
+  # A non-public symbol must be referenced by production code
+  DC01: {severity: block}
+  # Comments must not contain code
+  DC02: {severity: block}
+  # A numeric literal other than -1, 0 and 1 must be a named constant in production code
+  DC03: {severity: warn}
+
+  # ---- Fragmentation ----
+  # An abstraction with exactly one production implementation and exactly one production consumer must sit on a boundary declared in the architecture model
+  FR01: {severity: warn}
+  # Pass-through: a function whose body is one call that forwards at least 80% of its parameters. Exempt: anonymous functions and direct effect-API wrappers in effect components
+  FR02: {limit: 80, severity: warn}
+  # Extract balance: single-caller functions added minus single-caller functions removed in one change must not exceed the limit
+  FR03: {limit: 5, severity: warn}
+  # Indirection depth: in-solution call frames from an entry point to the first effect call
+  FR04: {limit: 6, severity: report}
+
+  # ---- Naming ----
+  # Glossary: an identifier must not use a word the glossary lists as a banned synonym of a domain term
+  NM01: {severity: warn}
+
+  # ---- Tests ----
+  # A test must contain at least one assertion
+  TS01: {severity: block}
+  # A test must not assert only on values it configured a test double to return
+  TS02: {severity: block}
+  # DU01 applied to test code
+  TS03: {limit: 4, severity: block}
+
+  # ---- Hardening ----
+  # An inline suppression must name the rule ID, a reason, an expiry date and an approver
+  HD01: {severity: block}
+  # A change by the implementer must not touch a protected path
+  HD02: {severity: block}
+  # A change must not modify or delete existing tests unless its change record declares it
+  HD03: {severity: block}
+
+  # ---- Call graph ----
+  # A call whose target cannot be resolved is a blocking finding, not a missing edge
+  GR01: {severity: block}
+tests:
+  runtime_budget_seconds: 5
+  # Per language: the project's own test command. It must write JUnit XML to $GATE_JUNIT and
+  # should run only the files in $GATE_TEST_FILES when that is not empty. `c-lean check` runs it
+  # once for the suite, once per mutant of the changed lines, and once instrumented for traces.
+  commands:
+    python: "gate-python unittest --start tests"
+  # Per language: run once in a fresh checkout before the tests (restore, install).
+  setup: {}
+judge:
+  mode: advisory
+  votes: 5
+protected:
+  - gate.yaml
+  - .c-leanignore
+  - architecture.yaml
+  - gate.lock
+  - .gate/**
+  - changes/**
+  - corpus/**
+  - .github/**
+  - .editorconfig
+  - "**/.eslintrc*"
+  - "**/eslint.config.*"
+  - "**/Directory.Build.props"

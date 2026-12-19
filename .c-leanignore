@@ -1,0 +1,9 @@
+# Folders and files the gate leaves alone: one per line, like a .gitignore. A protected file.
+# An entry covers itself and everything under it. Examples:
+#   legacy/
+#   src/Migrations
+#   **/vendor
+#   **/*.designer.cs
+build/
+dist/
+.venv/
