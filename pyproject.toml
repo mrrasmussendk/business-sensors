@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "business-sensors"
-version = "0.2.0a4"
+version = "0.2.0a5"
 description = "Small proactive programs that watch events and investigate selectively."
 readme = "README.md"
 requires-python = ">=3.10"

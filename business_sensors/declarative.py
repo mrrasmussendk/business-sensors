@@ -10,7 +10,7 @@ OPS = {"eq": operator.eq, "ne": operator.ne, "gt": operator.gt,
 TYPES = {"integer": (int,), "number": (int, float), "string": (str,), "boolean": (bool,)}
 
 
-def _read(path):
+def _read(path, *, connector=False):
     try:
         import yaml
         from jsonschema import Draft202012Validator, validators
@@ -43,6 +43,8 @@ def _read(path):
         filename = "d11.schema.json"
     elif api == "dora/d39-v1":
         filename = "d39.schema.json"
+    if connector:
+        filename = "connector.schema.json"
     schema = json.loads(Path(__file__).with_name(filename).read_text())
     # JSON Schema normally accepts 1.0 as an integer, unlike our Python runtime.
     checker = Draft202012Validator.TYPE_CHECKER.redefine("integer", lambda _, v: type(v) is int)

@@ -69,6 +69,8 @@ jobs:
           cd "$RUNNER_TEMP"
           sensors validate "$GITHUB_WORKSPACE/examples/sensors"
           sensors validate "$GITHUB_WORKSPACE/packs/dora"
+          sensors connect "$GITHUB_WORKSPACE/examples/connectors/tickets.yaml" < "$GITHUB_WORKSPACE/examples/connectors/tickets.jsonl" > events.jsonl
+          test "$(wc -l < events.jsonl)" -eq 5
   dora:
     runs-on: ubuntu-latest
     timeout-minutes: 10

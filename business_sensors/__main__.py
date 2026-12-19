@@ -14,7 +14,11 @@ def stream(source):
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Run YAML or trusted Python sensors with JSON Lines events.")
+    if sys.argv[1:2] == ["connect"]:
+        from .connectors import main as connect
+        return connect(sys.argv[2:])
+    parser = argparse.ArgumentParser(description="Run YAML or trusted Python sensors with JSON Lines events.",
+                                     epilog="Use sensors connect --help to map a source export.")
     parser.add_argument("mode", choices=["run","replay","validate"])
     parser.add_argument("program", help="YAML file, rule directory or trusted module:decorated_function")
     parser.add_argument("--records", type=Path)

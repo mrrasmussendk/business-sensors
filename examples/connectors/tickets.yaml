@@ -1,0 +1,27 @@
+# yaml-language-server: $schema=../../business_sensors/connector.schema.json
+api: connectors/v1
+format: jsonl
+tenant: demo-bank
+event: incident.assessed
+envelope:
+  id: ticket
+  entity: service
+  occurred: started
+  available: received
+data:
+  note: description
+  clients: clients
+  counterparts: counterparts
+  states: states
+  transactions: transactions
+  critical_service: critical_service
+  supports_cif: supports_cif
+  relevant_party: relevant_party
+  reputation: reputation
+  adverse_data_impact: adverse_data_impact
+  access_9_5_b: access_9_5_b
+  likely_over_100k: likely_over_100k
+  duration: duration
+  downtime: downtime
+  cost_cents: cost_cents
+  major: major

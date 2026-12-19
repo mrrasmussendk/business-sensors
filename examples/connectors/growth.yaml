@@ -1,0 +1,16 @@
+# Example internal review policy, independent of regulatory classification.
+api: sensors/v1
+name: pdf-adoption
+input:
+  event: pdf.usage-compared
+  fields:
+    current_users: {type: integer, min: 0}
+    net_new: {type: integer}
+when:
+  all:
+    - {field: current_users, op: gte, value: 5}
+    - {field: net_new, op: gte, value: 3}
+output:
+  issue: adoption-growth
+  severity: 1
+  summary: Ask the workflow owner whether wider PDF use changed the fallback or approved scope.

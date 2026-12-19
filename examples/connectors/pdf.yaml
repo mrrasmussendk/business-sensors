@@ -1,0 +1,15 @@
+# yaml-language-server: $schema=../../business_sensors/connector.schema.json
+api: connectors/v1
+format: csv
+tenant: demo-bank
+event: pdf.attempt
+envelope:
+  id: request_id
+  entity: agreement
+  occurred: {field: timestamp, as: integer}
+  available: {field: received, as: integer}
+data:
+  actor: user_key
+  kind: actor_kind
+  function: workflow
+  success: {field: succeeded, as: boolean}

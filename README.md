@@ -30,6 +30,14 @@ fictional events, checks the output and exits. Look for PASS. The examples use
 scripted judgments so anyone can reproduce the results without an AI account.
 Each guide explains how to opt into a live model and clean up the containers.
 
+### How does it know that more people use the PDF service?
+
+The lending portal records who successfully generated an offer. A local job
+counts each person once per week. [Run the PDF example](CONNECTORS.md) to
+see two active users become five. A shared supplier API key alone cannot tell
+you how many people used it. The growth sensor prompts a conversation with
+the owner. D39 checks whether the business now relies on the service.
+
 ### Connect your first system
 
 1. **Agree on the business question.** Ask the software owner what stops if the

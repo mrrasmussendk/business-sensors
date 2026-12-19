@@ -1,0 +1,19 @@
+# yaml-language-server: $schema=../../business_sensors/connector.schema.json
+api: connectors/v1
+format: csv
+tenant: demo-bank
+event: supplier.dependencies-changed
+envelope:
+  id: export_id
+  entity: agreement
+  occurred: exported_at
+  available: received_at
+data:
+  complete: complete
+  revision: revision
+snapshot:
+  list: functions
+  fields:
+    id: id
+    classification: classification
+    use: use

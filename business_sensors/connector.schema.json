@@ -1,0 +1,47 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["api", "format", "tenant", "event", "envelope", "data"],
+  "properties": {
+    "api": {"const": "connectors/v1"},
+    "format": {"$ref": "#/$defs/text"},
+    "tenant": {"$ref": "#/$defs/text"},
+    "event": {"$ref": "#/$defs/text"},
+    "envelope": {
+      "$ref": "#/$defs/map",
+      "required": ["id", "entity", "occurred", "available"],
+      "maxProperties": 4
+    },
+    "data": {"$ref": "#/$defs/map"},
+    "snapshot": {
+      "type": "object",
+      "required": ["list", "fields"],
+      "additionalProperties": false,
+      "properties": {
+        "list": {"$ref": "#/$defs/text"},
+        "fields": {"$ref": "#/$defs/map"}
+      }
+    }
+  },
+  "$defs": {
+    "text": {"type": "string", "pattern": "\\S"},
+    "map": {
+      "type": "object", "minProperties": 1,
+      "propertyNames": {"$ref": "#/$defs/text"},
+      "additionalProperties": {
+        "oneOf": [
+          {"$ref": "#/$defs/text"},
+          {
+            "type": "object", "additionalProperties": false,
+            "required": ["field", "as"],
+            "properties": {
+              "field": {"$ref": "#/$defs/text"},
+              "as": {"enum": ["integer", "boolean", "string"]}
+            }
+          }
+        ]
+      }
+    }
+  }
+}

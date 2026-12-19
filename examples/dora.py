@@ -8,9 +8,27 @@ from uuid import uuid4
 import redis
 
 from business_sensors import ChatModel, Event, Runtime, load_sensor
+from business_sensors.connectors import Connector
 from business_sensors.brokers import RedisStreams, run_worker
 
 PACK = Path(__file__).resolve().parents[1] / "packs/dora"
+
+
+def mapped_events(supplier, inputs):
+    maps = Path(__file__).parent / "connectors"
+    expected = [Event(**json.loads(line)) for line in (PACK / inputs).read_text().splitlines()]
+    if supplier:
+        meta = json.loads((maps / "inventory.json").read_text())
+        with (PACK / "inventory.csv").open(newline="") as stream:
+            snapshot, = Connector(maps / "inventory.yaml").events(stream, metadata=meta)
+        events = [snapshot if event.id == snapshot.id else event for event in expected]
+    else:
+        with (maps / "tickets.jsonl").open() as stream:
+            events = Connector(maps / "tickets.yaml").events(stream)
+        events.append(expected[-1])  # Separate scheduler tick
+    if events != expected:
+        raise RuntimeError("Export no longer matches the reference events")
+    return events
 
 
 def main():
@@ -25,7 +43,7 @@ def main():
     prefix = args.pack + ":" + uuid4().hex
     source, target = prefix + ":input", prefix + ":findings"
     spec = load_sensor(PACK / (args.pack + ".yaml"))
-    events = [Event(**json.loads(line)) for line in (PACK / inputs).read_text().splitlines()]
+    events = mapped_events(supplier, inputs)
     if args.live:
         name = os.environ["SENSOR_MODEL"]
         model = ChatModel(os.environ["SENSOR_ENDPOINT"], name, token=os.getenv("SENSOR_TOKEN"))
