@@ -1,61 +1,147 @@
 # Business Sensors
 
-A small Python framework for watching business events, investigating selectively, and publishing findings. Run the same sensor on a live stream or replay it offline. MIT licensed, Python 3.10+, no mandatory runtime dependencies.
+A business sensor watches for a specific problem and tells someone when it deserves attention. It starts working when new information arrives. Nobody has to remember to ask a chatbot.
 
-**v0.2 alpha** adds optional [Kafka, RabbitMQ and Redis Streams adapters](BROKERS.md), an example worker and broker integration tests.
+Imagine you work at a bank. Here are two questions the bank wants answered.
 
-## What happens when your company buys new software?
+- [D39 · Could a supplier now stop us issuing mortgages?](#d39-supplier-risk)
+- [D11 · Could two closed tickets be one bigger problem?](#d11-recurring-incidents)
+- [How do we connect our own systems?](#how-do-we-connect-our-own-systems)
 
-Imagine a bank buys a PDF service to make internal reports. Months later a
-mortgage team changes its portal. Customers can now receive an offer only if
-that service produces a signed document. The supplier contract still says
-"internal reporting". Who notices?
+D39 and D11 are names for two examples inspired by the EU Digital Operational Resilience Act (DORA). Both produce a **finding**, a message for someone to investigate. The bank makes the final decision.
 
-**D39** compares the uses that Risk approved with the uses that product teams
-report. It opens a review when the bank may have become dependent on the service.
-**D11** answers a different question. If payments fail twice for the same
-reason, could the combined harm be serious even though each ticket was minor?
+## D39 supplier risk
 
-A sensor runs when it receives a business event, such as a changed software
-inventory or a monthly review request. A finding is a message a team can act
-on. You decide which team receives it and how to track the response.
+**Could a supplier now stop us issuing mortgages?**
 
-| Start here | What you will see | Try it with Docker Compose v2 |
+The bank buys a PDF tool for internal reports. Risk approves that use. Months later the mortgage team adds a preview button for staff. If the PDF tool goes down, staff can still issue offers.
+
+Then the team puts the feature in the customer portal. A recovery exercise reveals that the old way of issuing offers no longer works. **The software inventory still says “optional staff preview”.** How would Risk find out?
+
+### Where does the evidence come from?
+
+| What we want to know | Where the bank can look | What to send to D39 |
 | --- | --- | --- |
-| [D39 · Automatic investigations](packs/dora/SIGNALS.md) | Usage and operational changes trigger review while the inventory stays unchanged. | `docker compose -f compose.signals.yaml up --build --exit-code-from signals` |
-| [D39 · Supplier criticality drift](packs/dora/D39.md) | One optional feature becomes essential, then Risk updates the assessment. | `docker compose -f compose.d39.yaml up --build --exit-code-from d39` |
-| [D11 · Recurring incidents](packs/dora/D11.md) | Two payments outages affect 11 distinct clients and cost €106,000 together. | `docker compose -f compose.dora.yaml up --build --exit-code-from d11` |
+| What did Risk approve? | Procurement’s agreement record and Risk’s signed assessment | The agreement ID and the full list of approved uses |
+| What do teams say they use it for? | Software inventory or service catalogue | A separate list of current uses and the business owner’s assessment of each function |
+| Are more people using it? | Successful PDF requests in the lending portal’s audit log | Weekly counts of distinct people for the mortgage workflow |
+| Is the tool spreading? | Department directory, application connections and Finance records | Changes in department count, connected applications and comparable spend |
+| Can customers still get an offer during an outage? | Product release records and a test of the backup procedure | Whether customers now use the feature and whether the alternative still works |
 
-Run any one command in the repository root. Each demo starts Redis, sends
-fictional events, checks the output and exits. Look for PASS. The examples use
-scripted judgments so anyone can reproduce the results without an AI account.
-Each guide explains how to opt into a live model and clean up the containers.
+**How can we count people if the whole bank shares one API key?** The PDF provider may see one account. The lending portal knows which signed-in employee requested each document. A local job counts each person once per week, excludes failed requests and automated jobs, and sends only the totals. If all you have is an invoice for 10,000 PDFs, the number of people is unknown.
 
-### How does it know that more people use the PDF service?
+### What causes a review?
 
-The lending portal records who successfully generated an offer. A local job
-counts each person once per week. [Run the PDF example](CONNECTORS.md) to
-see two active users become five. A shared supplier API key alone cannot tell
-you how many people used it. D39 can now investigate growth automatically alongside changes in departments,
-applications, spend, customer exposure and fallback availability.
-[Follow the full story](packs/dora/SIGNALS.md) from audit log to risk review.
+In the demo, weekly users grow from two to five. That triggers an investigation. The AI compares the approved use, the catalogue description and recent activity. It finds no reason yet to think an outage would stop work.
 
-### Connect your first system
+When customers start using the feature, the AI flags the mismatch with the staff-only description. When the fallback fails, a fixed rule requires follow-up even if the AI disagrees. **A single automated step can be essential even if nobody signs in.**
 
-1. **Agree on the business question.** Ask the software owner what stops if the
-   service fails, who depends on it and whether a fallback has actually been tested.
-2. **Choose the source of each fact.** Procurement identifies the agreement.
-   Risk supplies the signed-off scope. The service catalogue supplies current
-   dependencies. Incident managers and Finance supply incident impacts.
-3. **Translate changes into events.** Begin with the [working CSV example](packs/dora/D39.md#try-a-software-inventory-export).
-   Later a webhook or scheduled job can send the same JSON to your broker.
-   The framework cannot discover software or read tickets without those feeds.
-4. **Route findings to an owner.** Start in observation mode. Compare findings
-   with human decisions before relying on them. Neither example changes a
-   contract, closes a ticket or submits a regulatory report.
+> **Example message for the supplier risk team**
+>
+> The catalogue describes an optional staff preview. Customers now use this service, and the fallback test failed. Ask Lending to demonstrate how it would issue a mortgage offer during an outage. Review the supplier assessment with Procurement.
 
-[Follow a rollout from purchase to incident review](packs/dora/README.md)
-for team responsibilities, event contracts and deployment guidance.
+The software owner corrects the inventory. Risk independently records what it approves. Keeping these records separate prevents a new use from approving itself.
+
+[See the complete investigation](packs/dora/SIGNALS.md) · [Try an inventory spreadsheet](packs/dora/D39.md#try-a-software-inventory-export) · [See the counting example](CONNECTORS.md)
+
+## D11 recurring incidents
+
+**Could two closed tickets be one bigger problem?**
+
+In February, card payments stall. The team fixes the fault and closes the ticket. In May, bank transfers fail. Another team restores service and closes its ticket. Each incident looks minor on its own.
+
+**Who reads both tickets together?** At the monthly review, D11 looks back six calendar months. The AI reads the redacted technical notes and suggests that both teams saw the same router using an outdated network address. A March outage also affected payments, but its cause was an expired certificate.
+
+### Where does the evidence come from?
+
+| What we want to know | Where the bank can look | What to send to D11 |
+| --- | --- | --- |
+| What failed and why? | Incident tickets and engineers’ investigation notes | One assessed record per incident with an ID, service, start time, duration and short technical note |
+| Who was affected? | Payment records and operations reports | Stable, pseudonymous customer and transaction IDs so repeat impact can be counted correctly |
+| What did it cost? | Finance’s reconciled loss records | Costs attributable to each incident, in euro cents, without counting the same loss twice |
+| How serious is the combined impact? | Service catalogue, Risk assessment and payment statistics | Service importance, impact assessments, customer population and normal transaction volumes |
+| When should we check? | A monthly job run by the resilience team | A review request for each service after checking the data is complete |
+
+### What causes a review?
+
+The AI proposes which incidents belong together. Code checks the numbers against the configured rules. The incident manager verifies the proposed cause and the evidence.
+
+| Ticket | Customers affected | Cost | Included in the router group? |
+| --- | ---: | ---: | --- |
+| February · INC-104 | 6 | €55,000 | Yes |
+| March · INC-207 | 1 | €2,000 | No, separate certificate fault |
+| May · INC-387 | 6 | €51,000 | Yes |
+
+One customer appears in both router incidents. That gives **11 distinct customers out of 100** and **€106,000** in combined costs. In this example the service is critical, and the group exceeds both the 10% customer threshold and the €100,000 cost threshold.
+
+> **Example message for the incident manager**
+>
+> Review INC-104 and INC-387 together. Both mention the same router fault. Confirm the shared cause and combined impact with Payments and Finance, then ask Compliance whether reporting is required.
+
+The monthly check looks for patterns people missed. Keep assessing urgent incidents immediately. The sensor never files a regulatory report.
+
+[Read the D11 calculation and assumptions](packs/dora/D11.md) · [Inspect the six sample events](packs/dora/incidents.jsonl)
+
+## Try the stories on your laptop
+
+From the repository root, run either example with Docker Compose v2. Each starts Redis, sends fictional records, checks the findings and prints PASS. Both use scripted AI answers so you can reproduce the story without an API key.
+
+**D39** opens one review and sends a follow-up when the fallback fails.
+
+```sh
+docker compose -f compose.signals.yaml up --build --exit-code-from signals
+docker compose -f compose.signals.yaml down -v
+```
+
+**D11** publishes one finding covering the two related incidents.
+
+```sh
+docker compose -f compose.dora.yaml up --build --exit-code-from d11
+docker compose -f compose.dora.yaml down -v
+```
+
+There is also a [D39 inventory-only demo](packs/dora/D39.md#see-the-story-in-docker) showing how an updated approval resolves the mismatch.
+
+## How do we connect our own systems?
+
+Start with one supplier or one payment service. Ask the owner for a small, redacted export. The repository includes CSV and JSON Lines readers, mapping examples and broker adapters. **Your team supplies access to the source systems, schedules the exports and connects findings to your case system.** Installing the framework alone gives it no access to bank records.
+
+### 1. Agree on the identifiers
+
+For D39, use the same agreement and service key in Procurement, Risk and the software inventory. In the demo that key is `DocCloud:agreement-42:pdf`. The portal calls the workflow `mortgage-offers`. If Finance calls it “Home Loans”, translate that name before sending the data.
+
+For D11, map both teams’ incidents to the same service, `payments`. Merge duplicate tickets for one outage. Keep the same pseudonymous customer key across incidents so the sensor can recognise the overlap.
+
+### 2. Turn an export into an event
+
+An event is a small JSON record describing what happened and when the sensor could first know it. A YAML mapping tells the connector which columns to read. Try these commands in a Python 3.10+ virtual environment from the repository root. They print JSON locally.
+
+```sh
+python -m pip install '.[yaml]'
+
+# D39 — two inventory rows become one complete snapshot for an agreement.
+sensors connect examples/connectors/inventory.yaml \
+  --metadata examples/connectors/inventory.json < packs/dora/inventory.csv
+
+# D11 — five assessed tickets become five incident events.
+sensors connect examples/connectors/tickets.yaml < examples/connectors/tickets.jsonl
+```
+
+For **D39**, copy the [inventory mapping](examples/connectors/inventory.yaml) and [export metadata](examples/connectors/inventory.json). Change the tenant, IDs, timestamps and column names to match your export. Check the expected row count at the source. Send a new **complete** snapshot when the inventory changes. Send approvals separately from Risk. For adoption changes, [run the weekly usage export](packs/dora/SIGNALS.md#1-count-people-at-the-source) on the portal logs.
+
+For **D11**, copy the [ticket mapping](examples/connectors/tickets.yaml). If the ticketing tool lacks customer impact or cost data, join the Payments and Finance records by incident ID before mapping. Treat missing data as incomplete. The last line of [incidents.jsonl](packs/dora/incidents.jsonl) shows the separate monthly review event your scheduler must send. Without that event, D11 stores the incidents but never starts the monthly comparison.
+
+### 3. Automate delivery and give someone the finding
+
+1. **Collect.** Have a scheduled job fetch an export, or have the source application notify your integration when a record changes. Keep credentials in the integration. Preserve event IDs and timestamps on retries.
+2. **Deliver.** Use [Connector.send](CONNECTORS.md#add-a-reader-or-send-to-a-broker) to publish mapped events to `sensor.events` through [Redis Streams, Kafka or RabbitMQ](BROKERS.md). Deliver each tenant’s events in the order they became available.
+3. **Evaluate.** Run the [example worker with a live model](packs/dora/README.md#example-worker-with-a-live-model) using a protected, persistent database. The scripted demo answers only match their original examples. Review what data your chosen model may receive before enabling it.
+4. **Act.** Connect a small consumer to `sensor.findings`. For example, have it create a supplier-risk case for D39 or link the related incident tickets for D11. Use `finding_id` to avoid duplicate deliveries. Assign an owner to check missing feeds and unknown evaluations too. Silence can mean the data stopped arriving.
+
+[See the rollout checklist](packs/dora/README.md) · [Read the connector guide](CONNECTORS.md) · [Build your own sensor](#add-a-sensor-with-yaml)
+
+---
+
 
 ## Add a sensor with YAML
 
@@ -87,7 +173,7 @@ For a judgment after the deterministic checks, see [retention.yaml](examples/sen
 The [YAML guide](YAML.md) covers the input and output contracts, directory loading,
 LangChain and Haystack examples, and custom framework adapters.
 
-## Docker proof of concept
+## Docker proof of concept for customer retention
 
 Run from the repository root with Docker Compose v2. The first run downloads images and Python dependencies.
 
