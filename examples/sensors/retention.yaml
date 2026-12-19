@@ -1,0 +1,24 @@
+# yaml-language-server: $schema=../../business_sensors/sensor.schema.json
+api: sensors/v1
+name: retention
+version: "1"
+daily_calls: 10
+cooldown_seconds: 604800
+input:
+  event: usage.changed
+  fields:
+    drop_percent: {type: integer, min: 0, max: 100}
+when:
+  all:
+    - {field: drop_percent, op: gte, value: 40}
+judge:
+  history:
+    notes: {event: ticket.opened, field: text, days: 30, limit: 5}
+  question: >-
+    Assess retention risk from the support notes. Return {"risk":"none|high|critical|uncertain"}.
+    A planned absence is none. An explicit cancellation request is critical.
+  result: risk
+output:
+  issue: churn
+  summary: Review retention risk.
+  severity: {none: 0, high: 2, critical: 3}

@@ -1,0 +1,14 @@
+# yaml-language-server: $schema=../../business_sensors/sensor.schema.json
+api: sensors/v1
+name: adoption
+input:
+  event: usage.changed
+  fields:
+    drop_percent: {type: integer, min: 0, max: 100}
+when:
+  all:
+    - {field: drop_percent, op: eq, value: 100}
+output:
+  issue: inactive
+  severity: 1
+  summary: Usage stopped entirely.

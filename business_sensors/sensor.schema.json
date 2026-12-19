@@ -1,0 +1,72 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Business Sensor v1",
+  "type": "object", "additionalProperties": false,
+  "required": ["api", "name", "input", "when", "output"],
+  "properties": {
+    "api": {"const": "sensors/v1"},
+    "name": {"$ref": "#/$defs/text"},
+    "version": {"$ref": "#/$defs/text"},
+    "daily_calls": {"type": "integer", "minimum": 0},
+    "cooldown_seconds": {"type": "integer", "minimum": 0},
+    "input": {
+      "type": "object", "additionalProperties": false, "required": ["event", "fields"],
+      "properties": {
+        "event": {"$ref": "#/$defs/text"},
+        "fields": {"$ref": "#/$defs/map", "additionalProperties": {
+          "type": "object", "required": ["type"], "additionalProperties": false,
+          "properties": {
+            "type": {"enum": ["integer", "number", "string", "boolean"]},
+            "min": {"type": "number"}, "max": {"type": "number"}
+          },
+          "if": {"properties": {"type": {"enum": ["string", "boolean"]}}},
+          "then": {"properties": {"min": false, "max": false}}
+        }}
+      }
+    },
+    "when": {
+      "type": "object", "minProperties": 1, "maxProperties": 1, "additionalProperties": false,
+      "properties": {"all": {"$ref": "#/$defs/checks"}, "any": {"$ref": "#/$defs/checks"}}
+    },
+    "judge": {
+      "type": "object", "required": ["question", "result"], "additionalProperties": false,
+      "properties": {
+        "question": {"$ref": "#/$defs/text"}, "result": {"$ref": "#/$defs/text"},
+        "fields": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"$ref": "#/$defs/text"}},
+        "history": {"$ref": "#/$defs/map", "additionalProperties": {
+          "type": "object", "required": ["event", "field", "days", "limit"], "additionalProperties": false,
+          "properties": {
+            "event": {"$ref": "#/$defs/text"}, "field": {"$ref": "#/$defs/text"},
+            "days": {"type": "integer", "minimum": 0, "maximum": 36500},
+            "limit": {"type": "integer", "minimum": 1, "maximum": 100}
+          }
+        }}
+      },
+      "anyOf": [{"required": ["fields"]}, {"required": ["history"]}]
+    },
+    "output": {
+      "type": "object", "additionalProperties": false, "required": ["issue", "summary", "severity"],
+      "properties": {
+        "issue": {"$ref": "#/$defs/text"}, "summary": {"$ref": "#/$defs/text"}, "severity": {}
+      }
+    }
+  },
+  "if": {"required": ["judge"]},
+  "then": {"properties": {"output": {"properties": {"severity": {
+    "$ref": "#/$defs/map", "additionalProperties": {"type": "integer", "minimum": 0, "maximum": 3}
+  }}}}},
+  "else": {"properties": {"output": {"properties": {"severity": {
+    "type": "integer", "minimum": 1, "maximum": 3
+  }}}}},
+  "$defs": {
+    "text": {"type": "string", "pattern": "\\S"},
+    "map": {"type": "object", "minProperties": 1, "propertyNames": {"$ref": "#/$defs/text"}},
+    "checks": {"type": "array", "minItems": 1, "items": {
+      "type": "object", "additionalProperties": false, "required": ["field", "op", "value"],
+      "properties": {
+        "field": {"$ref": "#/$defs/text"}, "op": {"enum": ["eq", "ne", "gt", "gte", "lt", "lte"]},
+        "value": {"type": ["boolean", "number", "string"]}
+      }
+    }}
+  }
+}

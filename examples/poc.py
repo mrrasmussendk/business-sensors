@@ -8,11 +8,12 @@ import redis
 
 from business_sensors import Event, Runtime
 from business_sensors.brokers import RedisStreams, run_worker
-from .retention import retention
+from business_sensors import load_sensor
 
 
 def main():
     directory = Path(__file__).parent
+    retention = load_sensor(directory / "sensors" / "retention.yaml")
     records = json.loads((directory / "answers.json").read_text())
     events = [Event(**json.loads(line)) for line in
               (directory / "events.jsonl").read_text().splitlines()]

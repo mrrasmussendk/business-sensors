@@ -4,6 +4,36 @@ A small Python framework for watching business events, investigating selectively
 
 **v0.2 alpha** adds optional [Kafka, RabbitMQ and Redis Streams adapters](BROKERS.md), an example worker and broker integration tests.
 
+## Add a sensor with YAML
+
+Save a file like [inactive.yaml](examples/sensors/inactive.yaml) in your rules directory.
+
+```yaml
+api: sensors/v1
+name: adoption
+input:
+  event: usage.changed
+  fields:
+    drop_percent: {type: integer, min: 0, max: 100}
+when:
+  all:
+    - {field: drop_percent, op: eq, value: 100}
+output:
+  issue: inactive
+  severity: 1
+  summary: Usage stopped entirely.
+```
+
+```sh
+python -m pip install '.[yaml]'
+sensors validate examples/sensors
+sensors replay examples/sensors/retention.yaml --records examples/answers.json < examples/events.jsonl
+```
+
+For a judgment after the deterministic checks, see [retention.yaml](examples/sensors/retention.yaml).
+The [YAML guide](YAML.md) covers the input and output contracts, directory loading,
+LangChain and Haystack examples, and custom framework adapters.
+
 ## Docker proof of concept
 
 Run from the repository root with Docker Compose v2. The first run downloads images and Python dependencies.
@@ -15,7 +45,7 @@ docker compose down -v
 
 The demo starts Redis on an internal network and waits for a successful health check.
 A producer writes synthetic tickets and usage changes to a Redis stream. The
-[retention sensor](examples/retention.py) checks for a drop of at least 40%,
+[retention sensor](examples/sensors/retention.yaml) checks for a drop of at least 40%,
 then reviews recent tickets using recorded judgments. No API key is needed.
 A 45% drop opens a finding for A. The repeated warning is suppressed.
 A late cancellation ticket becomes visible before the next drop and raises
