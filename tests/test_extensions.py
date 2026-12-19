@@ -30,7 +30,7 @@ class Extensions(unittest.TestCase):
         self.assertEqual(load_sensor(schema.with_name("sensor.yaml"), registry=registry)["minimum"], 10)
 
     def test_catalogue_and_ignored_fixtures(self):
-        self.assertEqual(len(load_sensors(ROOT / "packs/dora")), 5)
+        self.assertEqual(len(load_sensors(ROOT / "packs/dora")), 6)
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             cli(root, "new", "demo").check_returncode()
@@ -53,7 +53,7 @@ class Extensions(unittest.TestCase):
 
     def test_all_packs_replay_offline(self):
         for case, count in (("customer_impact", 3), ("recurring_incidents", 1),
-                            ("recovery_testing", 7), ("supplier_drift", 2)):
+                            ("recovery_testing", 7), ("supplier_drift", 2), ("discovery", 2)):
             result = cli(ROOT, "backtest", "dora/" + case)
             result.check_returncode()
             report = json.loads(result.stdout)

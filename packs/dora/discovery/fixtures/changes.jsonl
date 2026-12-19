@@ -1,0 +1,3 @@
+{"id": "REV-1", "tenant": "demo-bank", "entity": "payments", "type": "pull_request.opened", "occurred": 1770000001, "available": 1770000001, "data": {"procedure": "On timeout automatically retry every payment transfer.", "dependencies": ["ledger"]}}
+{"id": "REV-2", "tenant": "demo-bank", "entity": "payments", "type": "change.requested", "occurred": 1770000002, "available": 1770000002, "data": {"procedure": "Check final transaction status before any retry. Hold unknown outcomes for manual review.", "dependencies": ["ledger"]}}
+{"id": "REV-3", "tenant": "demo-bank", "entity": "payments", "type": "runbook.updated", "occurred": 1770000003, "available": 1770000003, "data": {"procedure": "On timeout use the linked retry policy.", "dependencies": ["ledger"]}}

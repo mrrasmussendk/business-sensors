@@ -38,3 +38,8 @@ services:
     profiles: [dora]
     network_mode: none
     command: ["python", "-B", "-m", "business_sensors_dora.forgotten_lessons.demo"]
+  discovery:
+    build: .
+    profiles: [dora]
+    network_mode: none
+    command: ["python", "-B", "-m", "business_sensors_dora.discovery.demo"]
