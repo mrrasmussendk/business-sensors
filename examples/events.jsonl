@@ -1,0 +1,9 @@
+{"tenant":"demo","entity":"A","id":"a1","type":"ticket.opened","occurred":100,"available":100,"data":{"text":"The last three imports all failed and we are evaluating other vendors."}}
+{"tenant":"demo","entity":"B","id":"b1","type":"ticket.opened","occurred":101,"available":101,"data":{"text":"We are closed for our planned summer break."}}
+{"tenant":"demo","entity":"A","id":"a2","type":"usage.changed","occurred":110,"available":110,"data":{"drop_percent":45}}
+{"tenant":"demo","entity":"A","id":"a2","type":"usage.changed","occurred":110,"available":110,"data":{"drop_percent":45}}
+{"tenant":"demo","entity":"B","id":"b2","type":"usage.changed","occurred":120,"available":120,"data":{"drop_percent":60}}
+{"tenant":"demo","entity":"C","id":"c1","type":"usage.changed","occurred":130,"available":130,"data":{"drop_percent":15}}
+{"tenant":"demo","entity":"A","id":"a3","type":"usage.changed","occurred":140,"available":140,"data":{"drop_percent":47}}
+{"tenant":"demo","entity":"A","id":"a4","type":"ticket.opened","occurred":125,"available":150,"data":{"text":"Please cancel the contract immediately."}}
+{"tenant":"demo","entity":"A","id":"a5","type":"usage.changed","occurred":160,"available":160,"data":{"drop_percent":80}}

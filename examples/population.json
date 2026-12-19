@@ -1,0 +1,6 @@
+[
+  {"tenant":"demo","entity":"A","positive":true},
+  {"tenant":"demo","entity":"B","positive":false},
+  {"tenant":"demo","entity":"C","positive":false},
+  {"tenant":"demo","entity":"D","positive":true}
+]

@@ -1,0 +1,55 @@
+name: Test
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python: ['3.10', '3.12', '3.13']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - run: python -m pip install .
+      - run: python -m unittest discover -s tests -v
+  brokers:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    services:
+      redis:
+        image: redis:7-alpine
+        ports: ['6379:6379']
+        options: --health-cmd "redis-cli ping" --health-interval 5s --health-timeout 4s --health-retries 15
+      rabbit:
+        image: rabbitmq:4-alpine
+        env:
+          RABBITMQ_DEFAULT_USER: sensor_ci
+          RABBITMQ_DEFAULT_PASS: local_test_only
+        ports: ['5672:5672']
+        options: --health-cmd "rabbitmq-diagnostics -q ping" --health-interval 5s --health-timeout 5s --health-retries 20
+      kafka:
+        image: apache/kafka:3.9.1
+        ports: ['9092:9092']
+        options: --health-cmd "/opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9092 --list" --health-interval 10s --health-timeout 10s --health-retries 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install '.[brokers]'
+      - run: python -m unittest discover -s tests -v
+        env:
+          TEST_KAFKA: localhost:9092
+          TEST_REDIS: redis://localhost:6379/0
+          TEST_AMQP: amqp://sensor_ci:local_test_only@localhost:5672/%2F
+  docker-poc:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker compose up --build --exit-code-from poc
+      - if: always()
+        run: docker compose down -v
