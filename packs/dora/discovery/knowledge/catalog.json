@@ -1,0 +1,58 @@
+{
+  "incident-reviews": [
+    {
+      "id": "INC-2045",
+      "version": "1",
+      "service": "mortgages",
+      "tenant": "demo-bank",
+      "text": "A lost acknowledgement can hide a completed loan payout. Establish the final outcome before issuing funds again.",
+      "published": 1767225600,
+      "expires": 1798761600,
+      "status": "approved"
+    },
+    {
+      "id": "INC-1772",
+      "version": "1",
+      "service": "payments",
+      "tenant": "demo-bank",
+      "text": "Increase database capacity before the seasonal payments peak.",
+      "published": 1767225600,
+      "expires": 1798761600,
+      "status": "approved"
+    },
+    {
+      "id": "INC-1023",
+      "version": "1",
+      "service": "identity",
+      "tenant": "demo-bank",
+      "text": "Rotate TLS certificates before expiry.",
+      "published": 1767225600,
+      "expires": 1798761600,
+      "status": "approved"
+    }
+  ],
+  "recovery-procedures": [
+    {
+      "id": "OPS-18",
+      "version": "1",
+      "service": "ledger",
+      "tenant": "demo-bank",
+      "text": "For an unknown posting outcome, hold the item for manual review.",
+      "published": 1767225600,
+      "expires": 1798761600,
+      "status": "approved"
+    }
+  ],
+  "risk-decisions": [
+    {
+      "id": "RISK-9",
+      "version": "1",
+      "service": "cards",
+      "tenant": "demo-bank",
+      "text": "Changes to credit limits require two approvers.",
+      "published": 1767225600,
+      "expires": 1798761600,
+      "status": "approved"
+    }
+  ]
+}

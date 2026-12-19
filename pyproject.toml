@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "business-sensors"
-version = "0.4.0a1"
+version = "0.5.0a1"
 description = "Small proactive programs that watch events and investigate selectively."
 readme = "README.md"
 requires-python = ">=3.10"
@@ -27,6 +27,7 @@ packages = [
     "business_sensors_openlore", "business_sensors_dora", "business_sensors_dora.customer_impact",
     "business_sensors_dora.recurring_incidents", "business_sensors_dora.recovery_testing",
     "business_sensors_dora.supplier_drift", "business_sensors_dora.forgotten_lessons",
+    "business_sensors_dora.discovery",
 ]
 [tool.setuptools.exclude-package-data]
 "*" = ["tests/*"]
@@ -40,7 +41,7 @@ brokers = ["confluent-kafka>=2.3,<3", "pika>=1.3,<2", "redis>=5,<9"]
 
 [tool.setuptools.package-data]
 "business_sensors.extensions" = ["*.schema.json"]
-"*" = ["schema.json", "sensor.yaml", "fixtures/events.jsonl", "fixtures/answers.json"]
+"*" = ["schema.json", "sensor.yaml", "fixtures/events.jsonl", "fixtures/answers.json", "fixtures/changes.jsonl", "knowledge/catalog.json"]
 
 [tool.pyright]
 typeCheckingMode = "strict"

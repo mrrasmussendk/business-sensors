@@ -2,6 +2,58 @@
 
 A business sensor watches for a specific problem and tells someone when it deserves attention. It starts working when new information arrives. Nobody has to remember to ask a chatbot.
 
+## v0.5 · Which old incidents matter to this change?
+
+Payments proposes **retry every transfer after a timeout**. The mortgage team
+already learned that a missing response can hide a completed payout. Can the
+sensor find that lesson even though the teams use different words?
+
+**Choose collections once.** When a team publishes a new approved lesson to
+the catalog, the next change can use it without editing YAML.
+
+```yaml
+knowledge:
+  collections: [incident-reviews, recovery-procedures, risk-decisions]
+  max_candidates: 3
+```
+
+```mermaid
+sequenceDiagram
+    participant PR as Payments PR
+    participant S as Sensor
+    participant K as OpenLore
+    participant M as Model
+    participant R as Reviewer
+    PR->>S: Retry transfers on timeout
+    S->>K: Read the approved catalog export
+    K-->>S: Five lessons across teams
+    S->>S: Filter, freeze and rank
+    S->>M: Which share the failure mechanism?
+    M-->>S: Mortgage payout and ledger recovery
+    S->>M: Check each safeguard
+    M-->>S: Conflicts with supporting quotes
+    S->>R: Check final status before retry
+```
+
+Run from the repository root. Both demos use recorded model answers.
+
+```sh
+# Local JSON catalog
+docker compose run --build --rm discovery
+
+# Read the same catalog from OpenLore
+docker compose -f compose.discovery.yaml up --build --exit-code-from discovery discovery
+docker compose -f compose.discovery.yaml down
+```
+
+The example checks three proposals. Automatic retries trigger a finding,
+verified retries stay quiet, and a reference to an unseen policy needs review.
+The selector reads at most 32 eligible lessons per change.
+
+[Connect a change feed, use a live model or replay evidence](packs/dora/discovery/README.md)
+· [Full YAML](packs/dora/discovery/sensor.yaml)
+· [Example catalog](packs/dora/discovery/knowledge/catalog.json)
+
 ## v0.4 · Will a new runbook repeat an old incident?
 
 A network rejected a settlement instruction, but the platform still processed it.
@@ -47,7 +99,7 @@ docker compose -f compose.lessons.yaml down
 
 [See the real incident, YAML, system connections and offline replay](packs/dora/forgotten_lessons/README.md).
 
-## Try v0.4 in a minute
+## Try v0.5 in a minute
 
 Use Python 3.10+ in a fresh virtual environment. From the repository root, try the
 payment outage example or generate a working sensor of your own.
@@ -70,6 +122,7 @@ outcome scoring. Both use a fresh database and stay offline.
 
 | Start here | What you can change |
 | --- | --- |
+| [Dynamic discovery](packs/dora/discovery/) | Collections, selection limit, prompts and event types |
 | [Customer impact](packs/dora/customer_impact/) | Topics, judgment prompt, call budget and alert text |
 | [Recurring incidents](packs/dora/recurring_incidents/) | Incident evidence and grouping |
 | [Supplier drift](packs/dora/supplier_drift/) | Dependency and adoption signals |
@@ -82,8 +135,9 @@ Each pack keeps its YAML, compiler, schema, fixtures, demo and tests together.
 
 ## DORA examples
 
-Imagine you work at a bank. Here are five questions the bank wants answered.
+Imagine you work at a bank. Here are six questions the bank wants answered.
 
+- [Discovery · Did another team already encounter this failure?](packs/dora/discovery/README.md)
 - [Forgotten lessons · Will this change repeat a past mistake?](packs/dora/forgotten_lessons/README.md)
 - [Customer impact · Can support conversations change an incident classification?](#customer-impact)
 - [D37 · Did the recovery drill really prove what the report says?](#d37-recovery-drills)
