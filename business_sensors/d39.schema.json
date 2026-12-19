@@ -1,0 +1,120 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "api",
+    "name",
+    "version",
+    "input",
+    "judge",
+    "output"
+  ],
+  "properties": {
+    "api": {
+      "const": "dora/d39-v1"
+    },
+    "name": {
+      "type": "string",
+      "pattern": "\\S"
+    },
+    "version": {
+      "type": "string",
+      "pattern": "\\S"
+    },
+    "input": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "assessment",
+        "dependencies",
+        "max_functions"
+      ],
+      "properties": {
+        "assessment": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "dependencies": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "max_functions": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100
+        }
+      }
+    },
+    "judge": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "daily_calls",
+        "question"
+      ],
+      "properties": {
+        "daily_calls": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 10000
+        },
+        "question": {
+          "type": "string",
+          "pattern": "\\S"
+        }
+      }
+    },
+    "output": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "issue",
+        "severity",
+        "summary"
+      ],
+      "properties": {
+        "issue": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "severity": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "critical_gap",
+            "material",
+            "uncertain",
+            "missing_assessment"
+          ],
+          "properties": {
+            "critical_gap": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 3
+            },
+            "material": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 3
+            },
+            "uncertain": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 3
+            },
+            "missing_assessment": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 3
+            }
+          }
+        },
+        "summary": {
+          "type": "string",
+          "pattern": "\\S"
+        }
+      }
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema"
+}

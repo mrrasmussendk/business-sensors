@@ -4,17 +4,48 @@ A small Python framework for watching business events, investigating selectively
 
 **v0.2 alpha** adds optional [Kafka, RabbitMQ and Redis Streams adapters](BROKERS.md), an example worker and broker integration tests.
 
-## DORA sensor pack · recurring incidents
+## What happens when your company buys new software?
 
-Run [D11](packs/dora/README.md) to see how two individually minor payment
-incidents trigger one review. The [YAML rule](packs/dora/d11.yaml) separates
-LLM cause grouping from deterministic impact calculations. The default demo
-uses scripted model output. Live inference is opt-in.
+Imagine a bank buys a PDF service to make internal reports. Months later a
+mortgage team changes its portal. Customers can now receive an offer only if
+that service produces a signed document. The supplier contract still says
+"internal reporting". Who notices?
 
-```sh
-docker compose -f compose.dora.yaml up --build --exit-code-from d11
-docker compose -f compose.dora.yaml down -v
-```
+**D39** compares the uses that Risk approved with the uses that product teams
+report. It opens a review when the bank may have become dependent on the service.
+**D11** answers a different question. If payments fail twice for the same
+reason, could the combined harm be serious even though each ticket was minor?
+
+A sensor runs when it receives a business event, such as a changed software
+inventory or a monthly review request. A finding is a message a team can act
+on. You decide which team receives it and how to track the response.
+
+| Start here | What you will see | Try it with Docker Compose v2 |
+| --- | --- | --- |
+| [D39 · Supplier criticality drift](packs/dora/D39.md) | One optional feature becomes essential, then Risk updates the assessment. | `docker compose -f compose.d39.yaml up --build --exit-code-from d39` |
+| [D11 · Recurring incidents](packs/dora/D11.md) | Two payments outages affect 11 distinct clients and cost €106,000 together. | `docker compose -f compose.dora.yaml up --build --exit-code-from d11` |
+
+Run either command in the repository root. Each demo starts Redis, sends
+fictional events, checks the output and exits. Look for PASS. The examples use
+scripted judgments so anyone can reproduce the results without an AI account.
+Each guide explains how to opt into a live model and clean up the containers.
+
+### Connect your first system
+
+1. **Agree on the business question.** Ask the software owner what stops if the
+   service fails, who depends on it and whether a fallback has actually been tested.
+2. **Choose the source of each fact.** Procurement identifies the agreement.
+   Risk supplies the signed-off scope. The service catalogue supplies current
+   dependencies. Incident managers and Finance supply incident impacts.
+3. **Translate changes into events.** Begin with the [working CSV example](packs/dora/D39.md#try-a-software-inventory-export).
+   Later a webhook or scheduled job can send the same JSON to your broker.
+   The framework cannot discover software or read tickets without those feeds.
+4. **Route findings to an owner.** Start in observation mode. Compare findings
+   with human decisions before relying on them. Neither example changes a
+   contract, closes a ticket or submits a regulatory report.
+
+[Follow a rollout from purchase to incident review](packs/dora/README.md)
+for team responsibilities, event contracts and deployment guidance.
 
 ## Add a sensor with YAML
 

@@ -1,4 +1,4 @@
-"""One isolated monthly D11 exercise over Redis Streams."""
+"""One isolated DORA exercise over Redis Streams."""
 import argparse
 import json
 import os
@@ -15,24 +15,28 @@ PACK = Path(__file__).resolve().parents[1] / "packs/dora"
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("--live", action="store_true", help="Send synthetic IDs and notes to SENSOR_ENDPOINT")
+    parser.add_argument("--pack", choices=["d11", "d39"], default="d11")
+    parser.add_argument("--live", action="store_true", help="Send selected synthetic evidence to SENSOR_ENDPOINT")
     args = parser.parse_args()
     url = os.getenv("REDIS_URL", "redis://localhost:6379/0")
-    prefix = "d11:" + uuid4().hex
+    supplier = args.pack == "d39"
+    inputs = "supplier-events.jsonl" if supplier else "incidents.jsonl"
+    answers = "supplier-answers.json" if supplier else "answers.json"
+    prefix = args.pack + ":" + uuid4().hex
     source, target = prefix + ":input", prefix + ":findings"
-    spec = load_sensor(PACK / "d11.yaml")
-    events = [Event(**json.loads(line)) for line in (PACK / "incidents.jsonl").read_text().splitlines()]
+    spec = load_sensor(PACK / (args.pack + ".yaml"))
+    events = [Event(**json.loads(line)) for line in (PACK / inputs).read_text().splitlines()]
     if args.live:
         name = os.environ["SENSOR_MODEL"]
         model = ChatModel(os.environ["SENSOR_ENDPOINT"], name, token=os.getenv("SENSOR_TOKEN"))
         options = dict(model=model, model_id=name)
         print("Live model:", name)
     else:
-        options = dict(records=json.loads((PACK / "answers.json").read_text()))
-        print("Offline simulation with a scripted cause grouping")
+        options = dict(records=json.loads((PACK / answers).read_text()))
+        print("Offline simulation with scripted model answers")
 
     def connect():
-        return RedisStreams.connect(url, source, target, group="d11", consumer="demo")
+        return RedisStreams.connect(url, source, target, group=args.pack, consumer="demo")
 
     trace = []
     with redis.Redis.from_url(url) as client:
@@ -43,13 +47,25 @@ def main():
             with Runtime([spec], **options) as host:
                 count = run_worker(host, connect(), limit=len(events), stop_when_idle=True,
                                    on_result=trace.append)
-                if host.pending() or client.xpending(source, "d11")["pending"] or count != len(events):
+                if host.pending() or client.xpending(source, args.pack)["pending"] or count != len(events):
                     raise RuntimeError("Incomplete broker delivery")
             findings = [json.loads(v[b"payload"]) for _, v in client.xrange(target)]
             print(json.dumps({"evaluations": trace, "published": len(findings)}, indent=2))
-            if len(trace) != 1 or trace[0]["status"] == "unknown":
+            if len(trace) != (len(events) if supplier else 1) or any(
+                    r["status"] == "unknown" for r in trace):
                 raise RuntimeError("Review incomplete. Check the evaluation diagnostic.")
+            if findings != [r for r in trace if "finding_id" in r]:
+                raise RuntimeError("Published findings differ from the runtime decisions")
             if args.live:
+                if any(f["details"].get("model_status") == "unavailable" for f in findings):
+                    raise RuntimeError("Model unavailable. Review deterministic findings above.")
+                return
+            if supplier:
+                result = [(f["event"], f["status"], f["severity"], f["details"]["gaps"][0]["basis"])
+                          for f in findings]
+                if result != [("MAP-3", "open", 2, "material"), ("MAP-4", "escalate", 3, "critical_gap")]:
+                    raise RuntimeError("Unexpected supplier decisions")
+                print("PASS: optional preview quiet, mandatory PDF flagged, critical use escalated, reassessment matched.")
                 return
             if len(findings) != 1 or trace != findings:
                 raise RuntimeError("Expected one matching broker finding")

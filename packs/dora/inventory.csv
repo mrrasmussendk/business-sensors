@@ -1,0 +1,3 @@
+id,classification,use
+internal-reports,standard,Generate a monthly internal dashboard PDF. A spreadsheet is available.
+mortgage-offers,critical_or_important,The portal now requires a signed PDF from this service to issue any mortgage offer. No fallback is available.

@@ -1,130 +1,101 @@
-# D11 · Recurring incident review
+# DORA · A practical guide for software owners
 
-A monthly screening example for a fictional bank's payments service. A model
-proposes which incidents share an apparent cause. A deterministic evaluator
-calculates impact. A qualified reviewer decides what to do. The pack cannot file
-a report or certify compliance.
+The EU Digital Operational Resilience Act (DORA) addresses how financial
+entities handle disruption to their technology and services. These examples
+help people spot changes that deserve investigation. They do not determine
+your legal obligations.
 
-## Run from the repository root
+| Question | Trigger | Evidence | Who acts |
+| --- | --- | --- | --- |
+| [D39 · Has the business outgrown the supplier assessment?](D39.md) | A new approval or a changed dependency | The last approved use and the previous and current uses | Software owner and third-party risk |
+| [D11 · Do several small incidents have a larger combined impact?](D11.md) | A monthly review event | Incident evidence and service impact figures | Incident manager and compliance |
 
-```sh
-docker compose -f compose.dora.yaml up --build --exit-code-from d11
-docker compose -f compose.dora.yaml down -v
+D11 and D39 are project identifiers. They are not article numbers. The demos
+use separate fictional cases. You can adopt either one independently.
+
+## From purchase request to production
+
+Suppose Lending wants to buy a PDF service. Start with one agreement and
+one service. A spreadsheet export is enough for the first trial.
+
+| When | Team and source | What to send or do |
+| --- | --- | --- |
+| Before signing | Procurement and Risk, contract register | Allocate an agreement and service ID. Record the intended use and assess whether it supports a critical or important function. Complete applicable pre-contract reviews before proceeding. |
+| After approval | Risk, approved assessment | Publish a complete `supplier.assessed` snapshot with only the uses actually signed off. |
+| Before a team relies on the service | Product owner, software request or service catalogue | Describe the proposed dependency, the consequence of failure and the available fallback. Include it in a full `supplier.dependencies-changed` snapshot. |
+| At rollout and whenever scope changes | Architecture and business owners | Republish the full snapshot after a new integration, removal, classification change or loss of a fallback. Reconcile inventory periodically to catch missed updates. |
+| When a finding arrives | Third-party risk | Check the source records. Assign an owner and due date. Decide whether to revise the assessment, restrict use or request more evidence. Record the decision separately. |
+| After a disruption | Incident manager and Finance | Assess the individual incident immediately. Supply the agreed impact data to D11. A dashboard, ticket and vendor alert for one outage should produce one incident. |
+| Each month | Operational resilience team | Check completeness and issue the D11 review trigger for each applicable service. Escalate missing feeds, missing triggers and unknown results. |
+
+**Keep two independent records.** If the inventory export automatically
+overwrites the approved scope, D39 will see two identical records and miss the
+change. A proposed use must never approve itself.
+
+## What must an integration send?
+
+Each event has a stable ID unique within the tenant, an event type, a tenant
+(the financial entity), an entity (the record being watched), two timestamps
+and a data object. Use UTC Unix seconds. `occurred` marks the business change.
+`available` marks when the sensor could first know it. Preserve both on retry.
+Deliver events in availability order per tenant.
+
+| Sensor | Example entity key | Keep together |
+| --- | --- | --- |
+| D39 | `DocCloud:agreement-42:pdf` | All snapshots for that supplier agreement and service |
+| D11 | `payments` | All incidents and review triggers for that service |
+
+Keep a mapping from business services to agreements in your catalogue.
+A new supplier does not automatically create a new D11 service. Multiple
+suppliers may contribute to a single payments outage. An upstream integration
+must resolve those relationships and avoid counting the outage twice.
+
+## Move beyond the demo
+
+1. **Start with replay.** Use synthetic or approved redacted records, compare
+   the results with reviewer expectations and investigate missed cases.
+2. **Connect one source.** Convert change notifications or periodic exports
+   to the event format. Validate identifiers and completeness before publishing.
+   Never send customer names, scanned agreements or raw ticket histories by default.
+3. **Run a durable worker.** The Compose demos discard their data. In your
+   deployment keep one writer per SQLite state file, persist it on a protected
+   volume and use a dedicated consumer group or queue. [Broker setup](../../BROKERS.md)
+   explains retries and acknowledgments. Load the whole folder with
+   `load_sensors("packs/dora")` or select one YAML file. For a live model,
+   supply a configured Runtime as in the example below.
+4. **Connect a case system.** Consume `sensor.findings` and deduplicate by
+   `finding_id`. Correlate D39 updates by tenant, entity and issue. Record the
+   original evidence, assignee, disposition and follow-up. A quiet event does
+   not close an existing case. Monitor evaluation diagnostics separately.
+5. **Operate the feeds.** Alert on stale source data, unknown evaluations,
+   unavailable models and missed monthly ticks. Test restart and redelivery.
+   Review evidence access, retention, model hosting and output accuracy before
+   using actual business data.
+
+### Example worker with a live model
+
+Run from the repository root after installing `python -m pip install '.[yaml,redis]'`.
+Configure REDIS_URL, SENSOR_ENDPOINT (full HTTPS chat-completions URL),
+SENSOR_MODEL and optionally SENSOR_TOKEN outside the repository. Use a
+dedicated test Redis instance first. This example waits for your producer to
+publish events and uses the existing Redis adapter's payload format.
+
+```python
+import os
+from business_sensors import ChatModel, Runtime, load_sensors
+from business_sensors.brokers import RedisStreams, run_worker
+
+model_id = os.environ["SENSOR_MODEL"]
+model = ChatModel(os.environ["SENSOR_ENDPOINT"], model_id,
+                  token=os.getenv("SENSOR_TOKEN"))
+rules = load_sensors("packs/dora")
+with Runtime(rules, "dora.db", model=model, model_id=model_id) as host:
+    broker = RedisStreams.connect(os.environ["REDIS_URL"], "sensor.events",
+                                  "sensor.findings", group="dora", consumer="worker-1")
+    run_worker(host, broker, on_result=lambda r: print(r["event"], r["status"]))
 ```
 
-This one-shot demo sends [six simulated events](incidents.jsonl) through
-Redis Streams, consumes them with the standard sensor runtime, reads back the
-finding and checks its contents. It deletes its temporary streams and uses
-in-memory SQLite. [answers.json](answers.json) is a hand-authored test double
-keyed to the exact evidence and prompt. No model or credentials are required.
-
-| Evidence available on July 1, 2026 UTC | Decision |
-| --- | --- |
-| OLD, Dec 31 | Outside the six-calendar-month window |
-| INC-104, Feb 1 | Router R7 retains an obsolete DNS entry, 6 clients, €55,000 |
-| INC-207, Mar 3 | Unrelated certificate expiry, separate group |
-| INC-387, May 4 | Same resolver fault, 6 clients, €51,000 |
-| MAJOR, Jun 2 | Already in the individual major-incident process |
-
-The two R7 incidents share client C6. Their union has **11 of 100 clients** and
-their distinct costs total **€106,000**. Neither incident individually hits both
-categories. The expected output is one finding with
-`details.action = review_required`. Its group lists the incident IDs, proposed
-cause, all category results and aggregate totals. Severity 3 is an internal
-triage priority. The outer status open or remind is the framework's delivery state.
-
-## Run with a live model
-
-Use a trusted HTTPS chat-completions endpoint accepting messages and returning
-JSON object text in choices[0].message.content. Export SENSOR_ENDPOINT (full
-URL), SENSOR_MODEL and optionally SENSOR_TOKEN in the calling shell. Never
-commit secrets. Only use synthetic notes for this exercise.
-
-```sh
-docker compose -f compose.dora.yaml run --build --rm \
-  -e SENSOR_ENDPOINT -e SENSOR_MODEL -e SENSOR_TOKEN \
-  d11 python -u -B -m examples.dora --live
-docker compose -f compose.dora.yaml down -v
-```
-
-Live results can differ. The model sees incident IDs and notes only. It must
-partition all eligible IDs exactly once, including singletons. Invalid,
-uncertain or incomplete responses yield unknown and a failed demo run.
-A valid response can still be wrong. Inspect the notes before accepting a
-proposed cause. Treat model text as untrusted. Without Docker, the CLI supports
-a local HTTP endpoint on loopback and an explicit live mode.
-
-```sh
-python -m pip install '.[yaml]'
-sensors validate packs/dora
-sensors replay packs/dora/d11.yaml --records packs/dora/answers.json < packs/dora/incidents.jsonl
-sensors run packs/dora/d11.yaml --live --model-id "$SENSOR_MODEL" --database d11.db < packs/dora/incidents.jsonl
-```
-
-Use a fresh database for another run. A changed question, model, input or
-version requires matching recordings for replay. The CLI writes diagnostics
-to stdout. Only findings go to the broker outbox. Monitor unknown evaluations
-separately because they do not produce findings.
-
-## Event contract and scope
-
-[The YAML](d11.yaml) chooses trigger topics, workload limits, the grouping prompt,
-version, thresholds and output. [The schema](../../business_sensors/d11.schema.json)
-pins legal constants for this version. [Python](../../business_sensors/d11.py)
-implements calendar arithmetic, validation, grouping checks and decisions.
-Ordinary sensors/v1 rules are unchanged.
-
-Use one tenant per financial entity and one entity per stable service scope.
-The standard envelope uses integer UTC seconds. Ingest in availability order.
-Use one immutable event per incident with its actual start as occurred. Use
-stable pseudonymous identifiers across the entire window.
-
-- **incident.assessed** supplies a note, assessed major status, client and
-  financial counterpart ID arrays, a map of transaction IDs to euro cents,
-  affected EU country codes, duration and downtime in seconds and distinct
-  qualifying costs in euro cents. Every flag is a required boolean for
-  individually non-major incidents. Already-major incidents are excluded.
-- **dora.monthly-review** is a required external trigger even in a quiet month.
-  Schedule one per applicable scope each month, after ingestion. The demo
-  simulates one tick. No scheduler is installed. The window ends at review
-  availability and includes the corresponding UTC instant six calendar months
-  earlier, clamped to the last valid day. Send a unique ID per review.
-- A responsible owner supplies in_scope after determining applicability,
-  complete after verifying history completeness, and positive service
-  baselines for clients, counterparts, daily transaction count and daily value
-  in euro cents. They must be valid for the whole window. The pack does not
-  independently verify these assertions.
-- Material changes in baselines, cross-service aggregation, incident amendments,
-  overlapping intervals and shared costs require upstream reconciliation or
-  specialist review. Never interpret a quiet result as assurance of entity-wide
-  compliance. Review individual incidents promptly through a separate process.
-
-## Regulatory mapping and implementation choices
-
-See [EU 2024/1772, Articles 1–9](https://eur-lex.europa.eu/eli/reg_del/2024/1772/oj/eng)
-and [DORA, Articles 16 and 18–19](https://eur-lex.europa.eu/eli/reg/2022/2554/oj/eng).
-Article 8(2) excludes microenterprises and entities covered by DORA Article 16(1).
-The monthly review considers at least two individually non-major incidents in
-six months with the same apparent cause. For each proposed group, Article 8(1)
-requires critical services and either the special 9(5)(b) condition or two
-distinct other categories. The same screen checks individual classifications
-for conflicts before requesting a grouping.
-
-| Category | Test or upstream assessment |
-| --- | --- |
-| 9(1) | Clients above 10% or 100,000, counterparts above 30%, transaction count or value above 10% of the corresponding daily average, or relevant_party. Count this category once. |
-| 9(2) | reputation records the Article 2 assessment. |
-| 9(3) | Duration above 24 hours or downtime above 2 hours for services supporting critical or important functions (supports_cif). |
-| 9(4) | At least two affected Member States using Article 4 assessments. |
-| 9(5) | adverse_data_impact reflects point (a). access_9_5_b records the separately assessed access condition under point (b). |
-| 9(6) | Costs above €100,000 or likely_over_100k based on the upstream estimate. |
-
-critical_service is an Article 6 assessment, distinct from supports_cif.
-The demo assumes accurate upstream determinations and uses integer comparisons,
-unions of IDs and countries, sums of distinct costs and non-overlapping active
-incident and qualifying downtime seconds, and logical OR for pre-assessed flags.
-These aggregation choices are POC assumptions. Collective qualitative effects
-and projected costs may need reassessment even when individual flags are false.
-The pack cannot infer missing incidents, economic estimates or legal scope.
-Over-capacity windows, invalid evidence and detected overlaps need manual
-follow-up. Repeated monthly reviews can remind on the same group.
+This snippet prints a minimum diagnostic. In production track the reason for
+unknown decisions and the model status on D39 findings. Model inference is
+synchronous. The application stores plaintext events and model responses in
+SQLite. Limit access and put retention and backup procedures in place.

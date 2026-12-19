@@ -37,8 +37,12 @@ def _read(path):
         encode(doc)  # Only finite JSON values
     except (yaml.YAMLError, TypeError, RecursionError) as exc:
         raise ValueError(f"Invalid YAML or non-JSON value: {exc}") from exc
-    d11 = isinstance(doc, dict) and doc.get("api") == "dora/d11-v1"
-    filename = "d11.schema.json" if d11 else "sensor.schema.json"
+    api = doc.get("api") if isinstance(doc, dict) else None
+    filename = "sensor.schema.json"
+    if api == "dora/d11-v1":
+        filename = "d11.schema.json"
+    elif api == "dora/d39-v1":
+        filename = "d39.schema.json"
     schema = json.loads(Path(__file__).with_name(filename).read_text())
     # JSON Schema normally accepts 1.0 as an integer, unlike our Python runtime.
     checker = Draft202012Validator.TYPE_CHECKER.redefine("integer", lambda _, v: type(v) is int)
@@ -110,6 +114,9 @@ def load_sensor(path):
         doc = _read(Path(path))
         if doc["api"] == "dora/d11-v1":
             from .d11 import compile_sensor
+            return compile_sensor(doc)
+        if doc["api"] == "dora/d39-v1":
+            from .d39 import compile_sensor
             return compile_sensor(doc)
         return _compile(doc)
     except ValueError as exc:

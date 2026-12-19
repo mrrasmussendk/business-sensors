@@ -77,3 +77,11 @@ jobs:
       - run: docker compose -f compose.dora.yaml up --build --exit-code-from d11
       - if: always()
         run: docker compose -f compose.dora.yaml down -v
+  supplier-drift:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker compose -f compose.d39.yaml up --build --exit-code-from d39
+      - if: always()
+        run: docker compose -f compose.d39.yaml down -v

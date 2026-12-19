@@ -1,0 +1,29 @@
+{
+  "1eba8a539cf9eb0b7c3031031b487d052a32106fd75e5a5d725ab4b6a5d7b5df": {
+    "reviews": [
+      {
+        "id": "mortgage-offers",
+        "impact": "routine",
+        "reason": "Staff can issue offers without a preview."
+      }
+    ]
+  },
+  "546907cd245d1b7dbff02a1d90ed444b4fc53b6e876e2ea353a522dcd4b3805e": {
+    "reviews": [
+      {
+        "id": "mortgage-offers",
+        "impact": "material",
+        "reason": "An outage would stop mortgage offers because a signed PDF is mandatory and there is no fallback."
+      }
+    ]
+  },
+  "86b0e090f417bb9ec060ca87ba2095137a5367129ea29cccc8fbacc4d948dd43": {
+    "reviews": [
+      {
+        "id": "mortgage-offers",
+        "impact": "material",
+        "reason": "An outage would stop mortgage offers because a signed PDF is mandatory and there is no fallback."
+      }
+    ]
+  }
+}
