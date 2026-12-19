@@ -30,7 +30,7 @@ class Extensions(unittest.TestCase):
         self.assertEqual(load_sensor(schema.with_name("sensor.yaml"), registry=registry)["minimum"], 10)
 
     def test_catalogue_and_ignored_fixtures(self):
-        self.assertEqual(len(load_sensors(ROOT / "packs/dora")), 4)
+        self.assertEqual(len(load_sensors(ROOT / "packs/dora")), 5)
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             cli(root, "new", "demo").check_returncode()

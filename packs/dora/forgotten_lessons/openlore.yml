@@ -1,0 +1,6 @@
+version: "1"
+readonly: true
+metrics_port: 0
+mcp:
+  enabled: true
+  require_auth: false
