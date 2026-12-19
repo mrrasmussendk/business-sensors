@@ -1,0 +1,84 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "api",
+    "name",
+    "version",
+    "input",
+    "judge",
+    "output"
+  ],
+  "properties": {
+    "api": {
+      "const": "dora/lessons-v1"
+    },
+    "name": {
+      "type": "string",
+      "pattern": "\\S"
+    },
+    "version": {
+      "type": "string",
+      "pattern": "\\S"
+    },
+    "input": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "event",
+        "lesson_id"
+      ],
+      "properties": {
+        "event": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "lesson_id": {
+          "type": "string",
+          "pattern": "\\S"
+        }
+      }
+    },
+    "judge": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "daily_calls",
+        "question"
+      ],
+      "properties": {
+        "daily_calls": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "question": {
+          "type": "string",
+          "pattern": "\\S"
+        }
+      }
+    },
+    "output": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "issue",
+        "gap",
+        "uncertain"
+      ],
+      "properties": {
+        "issue": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "gap": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "uncertain": {
+          "type": "string",
+          "pattern": "\\S"
+        }
+      }
+    }
+  }
+}

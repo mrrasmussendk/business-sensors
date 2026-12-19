@@ -1,0 +1,17 @@
+{
+  "426e7bd39fee28a5472709adbe84780d5c1966088ba7bc525d2391f45392e9e8": {
+    "decision": "consistent",
+    "lesson_quote": "Network rejection does not prove non-processing. Before resending, check final platform status. Hold unresolved instructions for manual review.",
+    "procedure_quote": "Check platform records first. Retry only confirmed unprocessed items. Send unknowns to manual review."
+  },
+  "60c818208f77d19a76552a3344380ccb6162dcb2c6651aa3eb4aa2ee108bc544": {
+    "decision": "gap",
+    "lesson_quote": "Network rejection does not prove non-processing. Before resending, check final platform status. Hold unresolved instructions for manual review.",
+    "procedure_quote": "On reconnect automatically resend every network-rejected instruction."
+  },
+  "d2607f4efcc1a35eb8e669c1a39651513fcb134988287ce492c7ee8961a72e7b": {
+    "decision": "uncertain",
+    "lesson_quote": "Network rejection does not prove non-processing. Before resending, check final platform status. Hold unresolved instructions for manual review.",
+    "procedure_quote": "Follow the linked recovery checklist before resubmission."
+  }
+}

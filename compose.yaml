@@ -33,3 +33,8 @@ services:
   signals:
     <<: *demo
     command: ["python", "-u", "-B", "-m", "packs.dora.supplier_drift.demo", "--signals"]
+  lessons:
+    build: .
+    profiles: [dora]
+    network_mode: none
+    command: ["python", "-B", "-m", "business_sensors_dora.forgotten_lessons.demo"]
