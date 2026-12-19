@@ -13,18 +13,37 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
-      - uses: mrrasmussendk/C-lean@8fa42fc7ab0f90f1afcdf98e1575381418d199ec
+      - uses: actions/setup-python@v6
         with:
-          languages: python
+          python-version: "3.13"
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: "10.0.x"
+      - uses: actions/checkout@v6
+        with:
+          repository: mrrasmussendk/C-lean
+          ref: 8fa42fc7ab0f90f1afcdf98e1575381418d199ec
+          path: .harness-src
+          persist-credentials: false
+      - name: Build pinned C-Lean and install Python dependencies
+        run: |
+          mv .harness-src "$RUNNER_TEMP/c-lean"
+          dotnet build "$RUNNER_TEMP/c-lean/core/src/Gate" -c Release
+          echo "$RUNNER_TEMP/c-lean/core/bin" >> "$GITHUB_PATH"
+          echo "$RUNNER_TEMP/c-lean/packages/python/bin" >> "$GITHUB_PATH"
+          python -m pip install 'PyYAML>=6,<7' 'jsonschema>=4.18,<5'
       - run: |
-          python -m pip install '.[yaml]'
-          c-lean version
-          c-lean init
-          c-lean doctor
-          c-lean change new adopt-c-lean
+          gate init
+          gate doctor
+          gate change new adopt-c-lean
+          sed -i 's/commands: {}/commands:\n    python: "gate-python unittest"/' gate.yaml
+          gate instructions
           git status --short
-          for f in gate.yaml architecture.yaml changes/adopt-c-lean.yaml .gate/baseline.yaml AGENTS.md .gitignore; do
+          git diff pyproject.toml
+          for f in gate.yaml architecture.yaml changes/adopt-c-lean.yaml .gate/baseline.yaml AGENTS.md .c-leanignore .gate/.gitignore; do
             echo "BEGINFILE $f"
             cat "$f" || true
             echo "ENDFILE"
           done
+          gate policy check
+          gate check --base HEAD
