@@ -7,7 +7,7 @@ complaining about payroll. The sensor puts both facts in one case.**
 
 ## Run it
 
-From the repository root, run the [Docker demo](../../../README.md#customer-impact)
+From the repository root, run the [Docker demo](../../../examples/README.md#customer-impact)
 or use Python 3.10+.
 
 ```sh
