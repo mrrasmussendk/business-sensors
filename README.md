@@ -2,13 +2,36 @@
 
 A business sensor watches for a specific problem and tells someone when it deserves attention. It starts working when new information arrives. Nobody has to remember to ask a chatbot.
 
-Imagine you work at a bank. Here are two questions the bank wants answered.
+Imagine you work at a bank. Here are three questions the bank wants answered.
 
+- [D37 · Did the recovery drill really prove what the report says?](#d37-recovery-drills)
 - [D39 · Could a supplier now stop us issuing mortgages?](#d39-supplier-risk)
 - [D11 · Could two closed tickets be one bigger problem?](#d11-recurring-incidents)
 - [How do we connect our own systems?](#how-do-we-connect-our-own-systems)
 
-D39 and D11 are names for two examples inspired by the EU Digital Operational Resilience Act (DORA). Both produce a **finding**, a message for someone to investigate. The bank makes the final decision.
+D37, D39 and D11 are project names for examples inspired by the EU Digital Operational Resilience Act (DORA). Each can produce a **finding**, a message for someone to investigate. The bank makes the final decision.
+
+## D37 recovery drills
+
+**The bank says it can release payments without its supplier. Did it prove that?**
+
+A bank rehearses losing contact with Northstar, its payments provider. The exercise report says PASS. A payment settled at 09:18. The operator’s log sends anyone looking for the second approval to the notes from a conference call.
+
+D37 starts when the report is finalised. The model can ask for those notes. Consider three versions of the same exercise.
+
+| What the notes reveal | What the reviewer learns |
+| --- | --- |
+| At 09:16 Northstar provided the signature needed to release the payment. | The payment went through, but the bank depended on the provider it was supposed to do without. |
+| At 09:22 Northstar signed the attendance sheet. Two bank officers had released the payment at 09:18. | The signature acknowledged attendance. It did not authorise the transfer. |
+| The notes say only that Northstar joined the call. | Ask for the approval trail before drawing a conclusion. |
+
+Searching for “Northstar” and “signature” finds both signatures. Understanding what the person signed and whether it enabled the payment is the part we ask a language model to do.
+
+> **Example message for the continuity team**
+>
+> Check the claim of independent release. The bridge notes say the transfer was blocked until Northstar signed at 09:16. Verify the approval trail and repeat the exercise with the supplier unavailable if confirmed.
+
+To connect your bank, export the approved objective from the continuity plan, the final claim from the exercise report and the activity record from Operations. Link them by exercise ID and version. Include approved excerpts from call notes when available. [See the integration steps, evidence and comparison with rules](packs/dora/D37.md).
 
 ## D39 supplier risk
 
@@ -84,7 +107,14 @@ The monthly check looks for patterns people missed. Keep assessing urgent incide
 
 ## Try the stories on your laptop
 
-From the repository root, run either example with Docker Compose v2. Each starts Redis, sends fictional records, checks the findings and prints PASS. Both use scripted AI answers so you can reproduce the story without an API key.
+From the repository root, run any example with Docker Compose v2. Each starts Redis, sends fictional records, checks the findings and prints PASS. The examples replay recorded judgments or use scripted AI answers so you can reproduce the story without an API key.
+
+**D37** compares rules and two recorded LLM judgments on 12 fictional drills. Each agent identified two specific gaps the rules left uncertain. All approaches sent the same seven cases to a person.
+
+```sh
+docker compose -f compose.d37.yaml up --build --exit-code-from d37
+docker compose -f compose.d37.yaml down -v
+```
 
 **D39** opens one review and sends a follow-up when the fallback fails.
 
@@ -104,9 +134,11 @@ There is also a [D39 inventory-only demo](packs/dora/D39.md#see-the-story-in-doc
 
 ## How do we connect our own systems?
 
-Start with one supplier or one payment service. Ask the owner for a small, redacted export. The repository includes CSV and JSON Lines readers, mapping examples and broker adapters. **Your team supplies access to the source systems, schedules the exports and connects findings to your case system.** Installing the framework alone gives it no access to bank records.
+Start with one exercise, supplier or payment service. Ask the owner for a small, redacted export. The repository includes CSV and JSON Lines readers, mapping examples and broker adapters. **Your team supplies access to the source systems, schedules the exports and connects findings to your case system.** Installing the framework alone gives it no access to bank records.
 
 ### 1. Agree on the identifiers
+
+For D37, pair the signed report with the actual exercise log and the version of the plan the team tested. [Example payloads](packs/dora/D37.md#what-to-send) show how to associate the records.
 
 For D39, use the same agreement and service key in Procurement, Risk and the software inventory. In the demo that key is `DocCloud:agreement-42:pdf`. The portal calls the workflow `mortgage-offers`. If Finance calls it “Home Loans”, translate that name before sending the data.
 

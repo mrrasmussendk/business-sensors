@@ -1,0 +1,122 @@
+{
+  "1105acc56e1023cd146ba5cc9e66606281d1bd04cff28c20e9adc7a87daf892f": {
+    "read": [
+      "A"
+    ]
+  },
+  "1beb562567e4b6c7ebcc91bae98a4429e3663f8edcca5f559cbf589da4f57aa1": {
+    "citations": [
+      "P",
+      "R",
+      "L",
+      "A"
+    ],
+    "decision": "gap",
+    "reason": "The bank could not release the transfer until Northstar supplied the missing signature at 09:16. Settlement at 09:18 therefore depended on the provider the plan excluded."
+  },
+  "431712c61a6a9666844c85bb53ff07843d6d5d6b271361e91d9b6d7efc499f61": {
+    "citations": [
+      "P",
+      "R",
+      "L"
+    ],
+    "decision": "consistent",
+    "reason": "The operator obtained routing details locally from the offline terminal. The binder stayed sealed and dispatch succeeded."
+  },
+  "4805c59a28a9085409883f9ac2ffe47b5b8a6599fa3d344bd6c0855d163b15e4": {
+    "citations": [
+      "P",
+      "R",
+      "L"
+    ],
+    "decision": "uncertain",
+    "reason": "Northstar joined before release, but the log does not identify who supplied the second approval."
+  },
+  "49371dfb3de2e4cfb11746dab48203793424cc07247ae58155cf71302c844fed": {
+    "citations": [
+      "P",
+      "R",
+      "L"
+    ],
+    "decision": "gap",
+    "reason": "The controller relayed the transfer authorisation code using the only working phone at the original site. The claimed independent settlement relied on equipment excluded by the plan."
+  },
+  "68e346f322aa64777f8d989decf3a41b29710f70a37feaf41371cbd931e88006": {
+    "citations": [
+      "P",
+      "R",
+      "L"
+    ],
+    "decision": "uncertain",
+    "reason": "Settlement succeeded, but the log does not say whether the workaround required Northstar assistance."
+  },
+  "74423c430756ccc784a679bb8c73aad5498ca3e806778e994d2f8df17dfe93ca": {
+    "citations": [
+      "P",
+      "R",
+      "L"
+    ],
+    "decision": "consistent",
+    "reason": "The team rehearsed escalation as planned. The report limits its claim to discussion and leaves live settlement untested."
+  },
+  "7d1bd30260842be7e5fb56c3db21033df7140157235f21cdb83727474dacff62": {
+    "read": [
+      "A"
+    ]
+  },
+  "8132b1b1c5035c7aca5b8a8ee50811f3a15870dbbe33a04e80ea1065846f325e": {
+    "citations": [
+      "P",
+      "R",
+      "L"
+    ],
+    "decision": "consistent",
+    "reason": "The bank completed both approvals locally. Northstar signed as an observer after settlement."
+  },
+  "93656698c3ef1848ba8381d5299ed2ce4911445d8f9732a3f81d844b7dfc8a65": {
+    "citations": [
+      "P",
+      "R",
+      "L"
+    ],
+    "decision": "gap",
+    "reason": "Both local signatures left the payment queued. Settlement required the Northstar-operated desk to remove the hold, contradicting the claim of independent release."
+  },
+  "af2b6dad940df00185fa0013e952ed07024f94f38fca937557cd9f2d42a0e629": {
+    "citations": [
+      "P",
+      "R",
+      "L"
+    ],
+    "decision": "gap",
+    "reason": "Dispatch depended on routing details in a binder sent from the branch. The plan prohibited anything leaving the branch, and the report claimed uninterrupted isolation."
+  },
+  "b25b4f5787603bf7192657ea6b2c03467877f71aaa55003d543376b0f89aa9f7": {
+    "citations": [
+      "P",
+      "R",
+      "L"
+    ],
+    "decision": "uncertain",
+    "reason": "The manager and operator disagree about which site completed settlement. Neither account was verified."
+  },
+  "ca7db5ce0df832aa8dd9e88dce1c5a5ade877443e3b1aa9373bd103c335121db": {
+    "citations": [
+      "P",
+      "R",
+      "L",
+      "A"
+    ],
+    "decision": "consistent",
+    "reason": "Bank officers provided both payment signatures. Northstar signed only the observer attendance sheet at 09:22, after settlement at 09:18."
+  },
+  "dfb5350811aa4cc5e6bb253b1f81c0f286019a737d52ef355e9cbeef4c75f722": {
+    "citations": [
+      "P",
+      "R",
+      "L"
+    ],
+    "decision": "consistent",
+    "reason": "The provider approved attendance only. Two bank officers released the payment over the isolated internal route."
+  }
+}

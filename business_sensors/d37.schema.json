@@ -1,0 +1,114 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "api",
+    "name",
+    "version",
+    "input",
+    "judge",
+    "output"
+  ],
+  "properties": {
+    "api": {
+      "const": "dora/d37-v1"
+    },
+    "name": {
+      "type": "string",
+      "pattern": "\\S"
+    },
+    "version": {
+      "type": "string",
+      "pattern": "\\S"
+    },
+    "input": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "document",
+        "review",
+        "history_days",
+        "max_documents"
+      ],
+      "properties": {
+        "document": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "review": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "history_days": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 3650
+        },
+        "max_documents": {
+          "type": "integer",
+          "minimum": 3,
+          "maximum": 26
+        }
+      }
+    },
+    "judge": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "daily_calls",
+        "question"
+      ],
+      "properties": {
+        "daily_calls": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 10000
+        },
+        "question": {
+          "type": "string",
+          "pattern": "\\S"
+        }
+      }
+    },
+    "output": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "issue",
+        "severity",
+        "summary"
+      ],
+      "properties": {
+        "issue": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "severity": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "gap",
+            "uncertain"
+          ],
+          "properties": {
+            "gap": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 3
+            },
+            "uncertain": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 3
+            }
+          }
+        },
+        "summary": {
+          "type": "string",
+          "pattern": "\\S"
+        }
+      }
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema"
+}

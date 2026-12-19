@@ -41,6 +41,8 @@ def _read(path, *, connector=False):
     filename = "sensor.schema.json"
     if api == "dora/d11-v1":
         filename = "d11.schema.json"
+    elif api == "dora/d37-v1":
+        filename = "d37.schema.json"
     elif api == "dora/d39-v1":
         filename = "d39.schema.json"
     if connector:
@@ -116,6 +118,9 @@ def load_sensor(path):
         doc = _read(Path(path))
         if doc["api"] == "dora/d11-v1":
             from .d11 import compile_sensor
+            return compile_sensor(doc)
+        if doc["api"] == "dora/d37-v1":
+            from .d37 import compile_sensor
             return compile_sensor(doc)
         if doc["api"] == "dora/d39-v1":
             from .d39 import compile_sensor

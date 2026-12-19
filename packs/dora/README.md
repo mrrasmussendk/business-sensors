@@ -7,12 +7,13 @@ your legal obligations.
 
 | Question | Trigger | Evidence | Who acts |
 | --- | --- | --- | --- |
+| [D37 · Did the exercise test the claim?](D37.md) | Report finalised | Plan, claim, activity log and selected supporting records | Continuity owner |
 | [D39 · Has use changed before the inventory was updated?](SIGNALS.md) | Usage growth or operational changes | Recent workflow metrics, approved scope and current catalogue | Product owner and third-party risk |
 | [D39 · Has the business outgrown the supplier assessment?](D39.md) | A new approval or a changed dependency | The last approved use and the previous and current uses | Software owner and third-party risk |
 | [D11 · Do several small incidents have a larger combined impact?](D11.md) | A monthly review event | Incident evidence and service impact figures | Incident manager and compliance |
 
-D11 and D39 are project identifiers. They are not article numbers. The demos
-use separate fictional cases. You can adopt either one independently.
+D11, D37 and D39 are project identifiers. They are not article numbers. The demos
+use separate fictional cases. You can adopt each sensor independently.
 
 ## From purchase request to production
 
@@ -43,6 +44,7 @@ Deliver events in availability order per tenant.
 
 | Sensor | Example entity key | Keep together |
 | --- | --- | --- |
+| D37 | `DR-01-v1` | Objective, report, operator log and selected attachments for one exercise version |
 | D39 | `DocCloud:agreement-42:pdf` | All snapshots for that supplier agreement and service |
 | D11 | `payments` | All incidents and review triggers for that service |
 
