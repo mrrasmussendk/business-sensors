@@ -73,7 +73,7 @@ start using the feature? Can staff still issue an offer if the service fails?
 A thousand optional previews may have a simple fallback. One automated step
 can block every mortgage even if it has no human users.
 
-[D39 now subscribes directly to the aggregate](packs/dora/SIGNALS.md).
+[D39 now subscribes directly to the aggregate](packs/dora/supplier_drift/SIGNALS.md).
 It compares recent operational changes against the approved use and the
 catalogue before asking for a human review. The standalone growth rule remains
 available for teams that only want a count-based alert. Neither path edits
@@ -90,7 +90,7 @@ sensors connect examples/connectors/tickets.yaml < examples/connectors/tickets.j
 
 # One complete supplier inventory with two functions
 sensors connect examples/connectors/inventory.yaml \
-  --metadata examples/connectors/inventory.json < packs/dora/inventory.csv
+  --metadata examples/connectors/inventory.json < packs/dora/supplier_drift/fixtures/inventory.csv
 ```
 
 The [ticket map](examples/connectors/tickets.yaml) reads one JSON object per
@@ -104,7 +104,7 @@ Keep connector files separate from directories scanned for sensor rules.
 - Plain names preserve the source type. CSV values are strings. Use
   `{field: timestamp, as: integer}` for seconds and
   `{field: succeeded, as: boolean}` for literal true or false. See the
-  [PDF mapping](examples/connectors/pdf.yaml) and [schema](business_sensors/connector.schema.json).
+  [PDF mapping](examples/connectors/pdf.yaml) and [schema](src/business_sensors/extensions/connector.schema.json).
 - In snapshot mode the envelope and data come from the separate metadata
   JSON. Supply complete=true and an independently obtained row_count.
   A matching count cannot prove that the correct rows were exported.

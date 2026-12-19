@@ -2,6 +2,41 @@
 
 A business sensor watches for a specific problem and tells someone when it deserves attention. It starts working when new information arrives. Nobody has to remember to ask a chatbot.
 
+## Try v0.3 in a minute
+
+Use Python 3.10+ in a fresh virtual environment. From the repository root, try the
+payment outage example or generate a working sensor of your own.
+
+```sh
+python -m pip install '.[yaml]'
+sensors validate packs/dora
+sensors simulate dora/customer_impact
+sensors new customer_churn
+sensors validate customer_churn
+sensors simulate customer_churn
+sensors backtest customer_churn
+sensors run customer_churn --database churn.db < customer_churn/fixtures/events.jsonl
+```
+
+The starter sees a 5% drop in usage, then a 65% drop. It opens one finding.
+Change the threshold in `customer_churn/sensor.yaml` and simulate again.
+Simulation prints a summary. Backtesting returns a JSON trace with optional
+outcome scoring. Both use a fresh database and stay offline.
+
+| Start here | What you can change |
+| --- | --- |
+| [Customer impact](packs/dora/customer_impact/) | Topics, judgment prompt, call budget and alert text |
+| [Recurring incidents](packs/dora/recurring_incidents/) | Incident evidence and grouping |
+| [Supplier drift](packs/dora/supplier_drift/) | Dependency and adoption signals |
+| [Recovery testing](packs/dora/recovery_testing/) | Drill reports and evidence checks |
+| [Third-party extension](examples/custom_sensor/) | Install a new YAML vocabulary from a separate Python wheel |
+| [Framework](src/business_sensors/) | Runtime, CLI, brokers, model adapters and replay |
+
+Each pack keeps its YAML, compiler, schema, fixtures, demo and tests together.
+[See how to upgrade from v0.2](docs/migration.md).
+
+## DORA examples
+
 Imagine you work at a bank. Here are four questions the bank wants answered.
 
 - [Customer impact · Can support conversations change an incident classification?](#customer-impact)
@@ -43,8 +78,8 @@ Run the three simulations with Redis Streams. The default uses scripted labels
 and a simulated reviewer. It needs no API key.
 
 ```sh
-docker compose -f compose.impact.yaml up --build --exit-code-from impact
-docker compose -f compose.impact.yaml down -v
+docker compose up --build --exit-code-from impact impact
+docker compose --profile dora down -v
 ```
 
 | Same 127-minute outage and 300 contacts | Result on this path |
@@ -53,8 +88,8 @@ docker compose -f compose.impact.yaml down -v
 | B · Related complaints from 167 employers | Review → urgent → major after confirmation |
 | C · The same complaints from one employer | No escalation |
 
-[Run with a live model, see the evidence and connect your systems](packs/dora/IMPACT.md)
-or [inspect the YAML](packs/dora/impact.yaml). No report is sent to a regulator.
+[Run with a live model, see the evidence and connect your systems](packs/dora/customer_impact/README.md)
+or [inspect the YAML](packs/dora/customer_impact/sensor.yaml). No report is sent to a regulator.
 
 ## D37 recovery drills
 
@@ -76,7 +111,7 @@ Searching for “Northstar” and “signature” finds both signatures. Underst
 >
 > Check the claim of independent release. The bridge notes say the transfer was blocked until Northstar signed at 09:16. Verify the approval trail and repeat the exercise with the supplier unavailable if confirmed.
 
-To connect your bank, export the approved objective from the continuity plan, the final claim from the exercise report and the activity record from Operations. Link them by exercise ID and version. Include approved excerpts from call notes when available. [See the integration steps, evidence and comparison with rules](packs/dora/D37.md).
+To connect your bank, export the approved objective from the continuity plan, the final claim from the exercise report and the activity record from Operations. Link them by exercise ID and version. Include approved excerpts from call notes when available. [See the integration steps, evidence and comparison with rules](packs/dora/recovery_testing/README.md).
 
 ## D39 supplier risk
 
@@ -110,7 +145,7 @@ When customers start using the feature, the AI flags the mismatch with the staff
 
 The software owner corrects the inventory. Risk independently records what it approves. Keeping these records separate prevents a new use from approving itself.
 
-[See the complete investigation](packs/dora/SIGNALS.md) · [Try an inventory spreadsheet](packs/dora/D39.md#try-a-software-inventory-export) · [See the counting example](CONNECTORS.md)
+[See the complete investigation](packs/dora/supplier_drift/SIGNALS.md) · [Try an inventory spreadsheet](packs/dora/supplier_drift/README.md#try-a-software-inventory-export) · [See the counting example](CONNECTORS.md)
 
 ## D11 recurring incidents
 
@@ -148,7 +183,7 @@ One customer appears in both router incidents. That gives **11 distinct customer
 
 The monthly check looks for patterns people missed. Keep assessing urgent incidents immediately. The sensor never files a regulatory report.
 
-[Read the D11 calculation and assumptions](packs/dora/D11.md) · [Inspect the six sample events](packs/dora/incidents.jsonl)
+[Read the D11 calculation and assumptions](packs/dora/recurring_incidents/README.md) · [Inspect the six sample events](packs/dora/recurring_incidents/fixtures/events.jsonl)
 
 ## Try the stories on your laptop
 
@@ -157,25 +192,25 @@ From the repository root, run any example with Docker Compose v2. Each starts Re
 **D37** compares rules and two recorded LLM judgments on 12 fictional drills. Each agent identified two specific gaps the rules left uncertain. All approaches sent the same seven cases to a person.
 
 ```sh
-docker compose -f compose.d37.yaml up --build --exit-code-from d37
-docker compose -f compose.d37.yaml down -v
+docker compose up --build --exit-code-from d37 d37
+docker compose --profile dora down -v
 ```
 
 **D39** opens one review and sends a follow-up when the fallback fails.
 
 ```sh
-docker compose -f compose.signals.yaml up --build --exit-code-from signals
-docker compose -f compose.signals.yaml down -v
+docker compose up --build --exit-code-from signals signals
+docker compose --profile dora down -v
 ```
 
 **D11** publishes one finding covering the two related incidents.
 
 ```sh
-docker compose -f compose.dora.yaml up --build --exit-code-from d11
-docker compose -f compose.dora.yaml down -v
+docker compose up --build --exit-code-from d11 d11
+docker compose --profile dora down -v
 ```
 
-There is also a [D39 inventory-only demo](packs/dora/D39.md#see-the-story-in-docker) showing how an updated approval resolves the mismatch.
+There is also a [D39 inventory-only demo](packs/dora/supplier_drift/README.md#see-the-story-in-docker) showing how an updated approval resolves the mismatch.
 
 ## How do we connect our own systems?
 
@@ -183,7 +218,7 @@ Start with one exercise, supplier or payment service. Ask the owner for a small,
 
 ### 1. Agree on the identifiers
 
-For D37, pair the signed report with the actual exercise log and the version of the plan the team tested. [Example payloads](packs/dora/D37.md#what-to-send) show how to associate the records.
+For D37, pair the signed report with the actual exercise log and the version of the plan the team tested. [Example payloads](packs/dora/recovery_testing/README.md#what-to-send) show how to associate the records.
 
 For D39, use the same agreement and service key in Procurement, Risk and the software inventory. In the demo that key is `DocCloud:agreement-42:pdf`. The portal calls the workflow `mortgage-offers`. If Finance calls it “Home Loans”, translate that name before sending the data.
 
@@ -198,15 +233,15 @@ python -m pip install '.[yaml]'
 
 # D39 — two inventory rows become one complete snapshot for an agreement.
 sensors connect examples/connectors/inventory.yaml \
-  --metadata examples/connectors/inventory.json < packs/dora/inventory.csv
+  --metadata examples/connectors/inventory.json < packs/dora/supplier_drift/fixtures/inventory.csv
 
 # D11 — five assessed tickets become five incident events.
 sensors connect examples/connectors/tickets.yaml < examples/connectors/tickets.jsonl
 ```
 
-For **D39**, copy the [inventory mapping](examples/connectors/inventory.yaml) and [export metadata](examples/connectors/inventory.json). Change the tenant, IDs, timestamps and column names to match your export. Check the expected row count at the source. Send a new **complete** snapshot when the inventory changes. Send approvals separately from Risk. For adoption changes, [run the weekly usage export](packs/dora/SIGNALS.md#1-count-people-at-the-source) on the portal logs.
+For **D39**, copy the [inventory mapping](examples/connectors/inventory.yaml) and [export metadata](examples/connectors/inventory.json). Change the tenant, IDs, timestamps and column names to match your export. Check the expected row count at the source. Send a new **complete** snapshot when the inventory changes. Send approvals separately from Risk. For adoption changes, [run the weekly usage export](packs/dora/supplier_drift/SIGNALS.md#1-count-people-at-the-source) on the portal logs.
 
-For **D11**, copy the [ticket mapping](examples/connectors/tickets.yaml). If the ticketing tool lacks customer impact or cost data, join the Payments and Finance records by incident ID before mapping. Treat missing data as incomplete. The last line of [incidents.jsonl](packs/dora/incidents.jsonl) shows the separate monthly review event your scheduler must send. Without that event, D11 stores the incidents but never starts the monthly comparison.
+For **D11**, copy the [ticket mapping](examples/connectors/tickets.yaml). If the ticketing tool lacks customer impact or cost data, join the Payments and Finance records by incident ID before mapping. Treat missing data as incomplete. The last line of [incidents.jsonl](packs/dora/recurring_incidents/fixtures/events.jsonl) shows the separate monthly review event your scheduler must send. Without that event, D11 stores the incidents but never starts the monthly comparison.
 
 ### 3. Automate delivery and give someone the finding
 
@@ -280,7 +315,7 @@ persistent state, see [broker setup](BROKERS.md).
 
 ## Offline first run
 
-From the extracted project directory, run the bundled synthetic case.
+After installing the package, run the bundled synthetic case from the project directory.
 
 ```sh
 python demo.py
@@ -372,6 +407,6 @@ This single-writer implementation runs the model inside the event transaction. A
 
 ## Install
 
-The source runs directly. To install into a virtual environment use `python -m pip install .`. The wheel includes the library and the sensors command. Examples remain in this source directory. Use an importable module for installed programs.
+Install the source into a virtual environment with `python -m pip install '.[yaml]'`. The wheel includes the library and the sensors command. Examples remain in this source directory. Use an importable module for installed programs.
 
 Contributions are welcome. Read CONTRIBUTING.md and LICENSE.

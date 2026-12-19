@@ -2,7 +2,7 @@
 
 Copy [inactive.yaml](examples/sensors/inactive.yaml) for a deterministic check or
 [retention.yaml](examples/sensors/retention.yaml) for selective judgment.
-The first comment points YAML editors at the [JSON Schema](business_sensors/sensor.schema.json).
+The first comment points YAML editors at the [JSON Schema](src/business_sensors/extensions/sensor.schema.json).
 Run these commands from the repository root in a virtual environment.
 
 ```sh
@@ -12,8 +12,9 @@ sensors run examples/sensors --database demo.db --records examples/answers.json 
 sensors replay examples/sensors/retention.yaml --records examples/answers.json < examples/events.jsonl
 ```
 
-Validation and run accept a single file or a directory. Each top-level .yaml or .yml
-file defines one uniquely named sensor. Restart the worker to load changes.
+Validation and run accept a single file or a directory. Discovery reads top-level YAML files
+and one level of `*/sensor.yaml` manifests. Names must be unique. Deeper fixture
+files and unrelated nested YAML are ignored. Restart the worker to load changes.
 Run skips events already committed to the same database. Replay scores one
 file at a time using a fresh store, with no live model calls.
 

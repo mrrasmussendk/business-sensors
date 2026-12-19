@@ -1,0 +1,29 @@
+id: sensor-packs
+reason: refactor
+actor: mrrasmussendk
+acceptance:
+  - Discover trusted installed extensions without importing code named by YAML.
+  - Keep all four DORA cases self-contained and preserve their API identifiers.
+  - Separate installed framework components under src and verify an external wheel.
+  - Run the default example and each named demo with a single Compose file.
+  - Scaffold, validate, simulate, backtest and run a sensor through the CLI.
+  - Preserve existing test behavior and migrate path-based findings for owner review.
+delta:
+  add:
+    - {from: business_sensors, to: interface}
+    - {from: interface, to: business_sensors}
+    - {from: examples, to: business_sensors}
+    - {from: root, to: business_sensors}
+    - {from: packs, to: business_sensors}
+    - {from: packs, to: examples}
+  remove: []
+tests:
+  modify:
+    - {test: tests/test_connectors.py, reason: Relocate DORA coverage and fixture references to the owning pack}
+  # C-Lean identifies tests by module. Each old path moves to the equivalent pack.
+  delete:
+    - {test: tests/test_d11.py, reason: Relocate DORA coverage and fixture references to the owning pack}
+    - {test: tests/test_d37.py, reason: Relocate DORA coverage and fixture references to the owning pack}
+    - {test: tests/test_d39.py, reason: Relocate DORA coverage and fixture references to the owning pack}
+    - {test: tests/test_impact.py, reason: Relocate DORA coverage and fixture references to the owning pack}
+    - {test: tests/test_supplier_signals.py, reason: Relocate DORA coverage and fixture references to the owning pack}

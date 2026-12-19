@@ -18,7 +18,8 @@ git clone https://github.com/mrrasmussendk/C-lean.git ../C-lean
 git -C ../C-lean checkout 8fa42fc7ab0f90f1afcdf98e1575381418d199ec
 dotnet build ../C-lean/core/src/Gate -c Release
 export PATH="$PWD/../C-lean/core/bin:$PWD/../C-lean/packages/python/bin:$PATH"
-python -m pip install 'PyYAML>=6,<7' 'jsonschema>=4.18,<5'
+python -m pip install 'setuptools>=77' wheel 'PyYAML>=6,<7' 'jsonschema>=4.18,<5'
+export PYTHONPATH="$PWD/../C-lean/packages/python"
 gate doctor
 gate policy check
 ```
@@ -29,7 +30,7 @@ fill in the generated record and commit that file alone. Include any planned
 dependency changes and edits to existing tests. Then implement the change.
 
 ```sh
-gate check --file business_sensors/impact.py
+gate check --file packs/dora/customer_impact/sensor.py
 git fetch origin main
 gate check --base origin/main
 ```
