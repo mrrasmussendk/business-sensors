@@ -1,6 +1,12 @@
 components:
+  - name: interface
+    paths: ["src/business_sensors/cli/**", "src/business_sensors/extensions/files.py"]
+    effect: true
   - name: business_sensors
-    paths: ["business_sensors/**"]
+    paths: ["src/business_sensors/*.py", "src/business_sensors/core/**", "src/business_sensors/llm/**", "src/business_sensors/brokers/**", "src/business_sensors/connectors/**", "src/business_sensors/extensions/__init__.py", "src/business_sensors/extensions/registry.py", "src/business_sensors/extensions/declarative.py", "src/business_sensors/backtesting/**"]
+  - name: packs
+    paths: ["packs/**"]
+    effect: true
   - name: examples
     paths: ["examples/**"]
     effect: true
@@ -11,6 +17,14 @@ components:
     paths: ["tests/**"]
     effect: true
 edges:
+  - {from: business_sensors, to: interface}
+  - {from: interface, to: business_sensors}
+  - {from: tests, to: interface}
+  - {from: examples, to: interface}
+  - {from: packs, to: business_sensors}
+  - {from: packs, to: examples}
+  - {from: business_sensors, to: packs}
+  - {from: tests, to: packs}
   # The host invokes user-supplied sensor and model callbacks during demos.
   - {from: business_sensors, to: examples}
   - {from: examples, to: business_sensors}
