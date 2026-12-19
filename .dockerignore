@@ -5,3 +5,5 @@
 !business_sensors/
 !examples/
 **/__pycache__/
+
+!packs/

@@ -4,6 +4,18 @@ A small Python framework for watching business events, investigating selectively
 
 **v0.2 alpha** adds optional [Kafka, RabbitMQ and Redis Streams adapters](BROKERS.md), an example worker and broker integration tests.
 
+## DORA sensor pack · recurring incidents
+
+Run [D11](packs/dora/README.md) to see how two individually minor payment
+incidents trigger one review. The [YAML rule](packs/dora/d11.yaml) separates
+LLM cause grouping from deterministic impact calculations. The default demo
+uses scripted model output. Live inference is opt-in.
+
+```sh
+docker compose -f compose.dora.yaml up --build --exit-code-from d11
+docker compose -f compose.dora.yaml down -v
+```
+
 ## Add a sensor with YAML
 
 Save a file like [inactive.yaml](examples/sensors/inactive.yaml) in your rules directory.

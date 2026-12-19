@@ -1,0 +1,19 @@
+{
+  "1b89fd42371df431e989562c97e6e1640b19ac965e5ea1bacabe96854c0f38a7": {
+    "groups": [
+      {
+        "cause": "Router R7 caches stale DNS endpoints beyond TTL.",
+        "ids": [
+          "INC-104",
+          "INC-387"
+        ]
+      },
+      {
+        "cause": "Expired proxy certificate.",
+        "ids": [
+          "INC-207"
+        ]
+      }
+    ]
+  }
+}

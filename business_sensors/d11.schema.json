@@ -1,0 +1,157 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "api",
+    "name",
+    "version",
+    "input",
+    "judge",
+    "thresholds",
+    "output"
+  ],
+  "properties": {
+    "api": {
+      "const": "dora/d11-v1"
+    },
+    "name": {
+      "type": "string",
+      "pattern": "\\S"
+    },
+    "version": {
+      "type": "string",
+      "pattern": "\\S"
+    },
+    "input": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "incident",
+        "review",
+        "max_incidents"
+      ],
+      "properties": {
+        "incident": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "review": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "max_incidents": {
+          "type": "integer",
+          "minimum": 2,
+          "maximum": 100
+        }
+      }
+    },
+    "judge": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "daily_calls",
+        "question"
+      ],
+      "properties": {
+        "daily_calls": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 10000
+        },
+        "question": {
+          "type": "string",
+          "pattern": "\\S"
+        }
+      }
+    },
+    "thresholds": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "calendar_months",
+        "occurrences",
+        "categories",
+        "clients_percent_gt",
+        "clients_gt",
+        "counterparts_percent_gt",
+        "transactions_percent_gt",
+        "duration_seconds_gt",
+        "downtime_seconds_gt",
+        "member_states_gte",
+        "cost_eur_cents_gt"
+      ],
+      "properties": {
+        "calendar_months": {
+          "type": "integer",
+          "const": 6
+        },
+        "occurrences": {
+          "type": "integer",
+          "const": 2
+        },
+        "categories": {
+          "type": "integer",
+          "const": 2
+        },
+        "clients_percent_gt": {
+          "type": "integer",
+          "const": 10
+        },
+        "clients_gt": {
+          "type": "integer",
+          "const": 100000
+        },
+        "counterparts_percent_gt": {
+          "type": "integer",
+          "const": 30
+        },
+        "transactions_percent_gt": {
+          "type": "integer",
+          "const": 10
+        },
+        "duration_seconds_gt": {
+          "type": "integer",
+          "const": 86400
+        },
+        "downtime_seconds_gt": {
+          "type": "integer",
+          "const": 7200
+        },
+        "member_states_gte": {
+          "type": "integer",
+          "const": 2
+        },
+        "cost_eur_cents_gt": {
+          "type": "integer",
+          "const": 10000000
+        }
+      }
+    },
+    "output": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "issue",
+        "severity",
+        "summary"
+      ],
+      "properties": {
+        "issue": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "severity": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 3
+        },
+        "summary": {
+          "type": "string",
+          "pattern": "\\S"
+        }
+      }
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema"
+}

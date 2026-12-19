@@ -68,3 +68,12 @@ jobs:
       - run: |
           cd "$RUNNER_TEMP"
           sensors validate "$GITHUB_WORKSPACE/examples/sensors"
+          sensors validate "$GITHUB_WORKSPACE/packs/dora"
+  dora:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker compose -f compose.dora.yaml up --build --exit-code-from d11
+      - if: always()
+        run: docker compose -f compose.dora.yaml down -v
