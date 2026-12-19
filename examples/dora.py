@@ -33,17 +33,25 @@ def mapped_events(supplier, inputs):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("--pack", choices=["d11", "d39"], default="d11")
+    parser.add_argument("--pack", choices=["d11", "d39", "signals"], default="d11")
     parser.add_argument("--live", action="store_true", help="Send selected synthetic evidence to SENSOR_ENDPOINT")
     args = parser.parse_args()
     url = os.getenv("REDIS_URL", "redis://localhost:6379/0")
-    supplier = args.pack == "d39"
+    supplier = args.pack in ("d39", "signals")
     inputs = "supplier-events.jsonl" if supplier else "incidents.jsonl"
     answers = "supplier-answers.json" if supplier else "answers.json"
     prefix = args.pack + ":" + uuid4().hex
     source, target = prefix + ":input", prefix + ":findings"
-    spec = load_sensor(PACK / (args.pack + ".yaml"))
-    events = mapped_events(supplier, inputs)
+    spec = load_sensor(PACK / ("d39.yaml" if supplier else "d11.yaml"))
+    if args.pack == "signals":
+        from .supplier_context import scenario, verify
+        events = scenario()
+        answers = "signal-answers.json"
+        for e in events:
+            if e.type in ("pdf.usage-compared", "supplier.signal"):
+                print(e.type, e.data)
+    else:
+        events = mapped_events(supplier, inputs)
     if args.live:
         name = os.environ["SENSOR_MODEL"]
         model = ChatModel(os.environ["SENSOR_ENDPOINT"], name, token=os.getenv("SENSOR_TOKEN"))
@@ -77,6 +85,9 @@ def main():
             if args.live:
                 if any(f["details"].get("model_status") == "unavailable" for f in findings):
                     raise RuntimeError("Model unavailable. Review deterministic findings above.")
+                return
+            if args.pack == "signals":
+                verify(trace, findings)
                 return
             if supplier:
                 result = [(f["event"], f["status"], f["severity"], f["details"]["gaps"][0]["basis"])

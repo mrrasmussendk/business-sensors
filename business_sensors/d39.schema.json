@@ -114,6 +114,60 @@
           "pattern": "\\S"
         }
       }
+    },
+    "signals": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "usage",
+        "observation",
+        "question",
+        "days",
+        "min_users",
+        "user_increase",
+        "departments_increase",
+        "applications_increase",
+        "spend_cents_increase"
+      ],
+      "properties": {
+        "usage": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "observation": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "question": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "days": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 3650
+        },
+        "min_users": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "user_increase": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "departments_increase": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "applications_increase": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "spend_cents_increase": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
     }
   },
   "$schema": "https://json-schema.org/draft/2020-12/schema"

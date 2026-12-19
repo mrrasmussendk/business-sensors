@@ -1,0 +1,5 @@
+{"id":"ORG-1","type":"supplier.signal","tenant":"demo-bank","entity":"DocCloud:agreement-42:pdf","occurred":1776124800,"available":1776124860,"data":{"workflow":"mortgage-offers","metric":"departments","before":1,"after":3}}
+{"id":"APP-1","type":"supplier.signal","tenant":"demo-bank","entity":"DocCloud:agreement-42:pdf","occurred":1776211200,"available":1776211260,"data":{"workflow":"mortgage-offers","metric":"applications","before":1,"after":2}}
+{"id":"COST-1","type":"supplier.signal","tenant":"demo-bank","entity":"DocCloud:agreement-42:pdf","occurred":1776297600,"available":1776297660,"data":{"workflow":"mortgage-offers","metric":"spend_cents","before":15000,"after":85000}}
+{"id":"PORTAL-1","type":"supplier.signal","tenant":"demo-bank","entity":"DocCloud:agreement-42:pdf","occurred":1776384000,"available":1776384060,"data":{"workflow":"mortgage-offers","metric":"customer_facing","before":false,"after":true}}
+{"id":"BCP-1","type":"supplier.signal","tenant":"demo-bank","entity":"DocCloud:agreement-42:pdf","occurred":1776470400,"available":1776470460,"data":{"workflow":"mortgage-offers","metric":"fallback_available","before":true,"after":false}}

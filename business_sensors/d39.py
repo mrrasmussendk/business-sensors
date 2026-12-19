@@ -2,6 +2,7 @@
 from dataclasses import dataclass
 
 from .core import Finding, Unavailable, sensor
+from .supplier_signals import remember
 
 
 @dataclass(frozen=True)
@@ -50,15 +51,57 @@ def analyze(ctx, judge, evidence, changes):
         return {}, "unavailable"
 
 
+def investigate_signal(event, ctx, doc):
+    policy, output = doc["signals"], doc["output"]
+    trigger = remember(event, ctx, policy, doc["input"]["max_functions"])
+    if not trigger:
+        return
+    workflow, metric, context = trigger
+    baseline = ctx.memory.get("approved", {})
+    inventory = ctx.memory.get("observed", {})
+    approved = baseline.get("functions", {}).get(workflow)
+    actual = inventory.get("functions", {}).get(workflow)
+    # Do not expose source IDs, actor keys, other functions or free-form telemetry.
+    evidence = dict(workflow=workflow, approved=approved, observed=actual, trigger=metric,
+                    metrics={key: {k: row[k] for k in ("occurred", "before", "after")}
+                             for key, row in context.items()})
+    answers, status = analyze(ctx, policy, evidence, {workflow})
+    advice = answers.get(workflow)
+    if actual and actual["classification"] == "critical_or_important" and actual != approved:
+        basis, priority = "critical_gap", "critical_gap"
+    elif not baseline:
+        basis, priority = "missing_assessment", "missing_assessment"
+    elif not actual:
+        basis, priority = "unmapped_workflow", "material"
+    elif context.get("fallback_available", {}).get("after") is False:
+        basis, priority = "fallback_lost", "material"
+    elif actual["classification"] == "unknown" or not advice:
+        basis = priority = "uncertain"
+    else:
+        basis = priority = advice["impact"]
+        if basis == "routine":
+            return
+    gap = dict(id=workflow, basis=basis, approved=approved, observed=actual, analysis=advice)
+    details = dict(action="review_required", assessment_event=baseline.get("event"),
+                   dependency_event=inventory.get("event"), trigger=metric,
+                   signals=context, model_status=status, gaps=[gap])
+    return SupplierReview(output["issue"], output["severity"][priority], output["summary"], details)
+
+
 def compile_sensor(doc):
     source, judge, out = doc["input"], doc["judge"], doc["output"]
     baseline, current = source["assessment"], source["dependencies"]
-    if current == baseline:
-        raise ValueError("Assessment and dependency topics must differ")
+    topics = [baseline, current]
+    if "signals" in doc:
+        topics.extend([doc["signals"]["usage"], doc["signals"]["observation"]])
+    if len(set(topics)) != len(topics):
+        raise ValueError("Supplier input topics must differ")
 
-    @sensor(doc["name"], baseline, current, version=doc["version"], cooldown=0,
+    @sensor(doc["name"], *topics, version=doc["version"], cooldown=0,
             daily_calls=judge["daily_calls"])
     def observe(event, ctx):
+        if event.type not in (baseline, current):
+            return investigate_signal(event, ctx, doc)
         new = snapshot(event, source["max_functions"])
         key = "approved" if event.type == baseline else "observed"
         old = ctx.memory.get(key)

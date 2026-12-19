@@ -73,12 +73,11 @@ start using the feature? Can staff still issue an offer if the service fails?
 A thousand optional previews may have a simple fallback. One automated step
 can block every mortgage even if it has no human users.
 
-The [usage example](examples/pdf_usage.py) raises an independent signal.
-It does not edit the supplier inventory. After confirming a dependency change,
-the owner updates the catalogue. The catalogue integration sends a full
-snapshot to [D39](packs/dora/D39.md), which compares the new use with the
-approved use and can ask the model to interpret the difference. Risk owns
-the approval record. No user-count threshold assigns regulatory criticality.
+[D39 now subscribes directly to the aggregate](packs/dora/SIGNALS.md).
+It compares recent operational changes against the approved use and the
+catalogue before asking for a human review. The standalone growth rule remains
+available for teams that only want a count-based alert. Neither path edits
+the inventory. No user-count threshold assigns regulatory criticality.
 
 ## Map an export without changing a sensor
 

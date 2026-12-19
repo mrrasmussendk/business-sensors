@@ -7,6 +7,7 @@ your legal obligations.
 
 | Question | Trigger | Evidence | Who acts |
 | --- | --- | --- | --- |
+| [D39 · Has use changed before the inventory was updated?](SIGNALS.md) | Usage growth or operational changes | Recent workflow metrics, approved scope and current catalogue | Product owner and third-party risk |
 | [D39 · Has the business outgrown the supplier assessment?](D39.md) | A new approval or a changed dependency | The last approved use and the previous and current uses | Software owner and third-party risk |
 | [D11 · Do several small incidents have a larger combined impact?](D11.md) | A monthly review event | Incident evidence and service impact figures | Incident manager and compliance |
 

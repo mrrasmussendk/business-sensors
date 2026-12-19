@@ -22,10 +22,11 @@ on. You decide which team receives it and how to track the response.
 
 | Start here | What you will see | Try it with Docker Compose v2 |
 | --- | --- | --- |
+| [D39 · Automatic investigations](packs/dora/SIGNALS.md) | Usage and operational changes trigger review while the inventory stays unchanged. | `docker compose -f compose.signals.yaml up --build --exit-code-from signals` |
 | [D39 · Supplier criticality drift](packs/dora/D39.md) | One optional feature becomes essential, then Risk updates the assessment. | `docker compose -f compose.d39.yaml up --build --exit-code-from d39` |
 | [D11 · Recurring incidents](packs/dora/D11.md) | Two payments outages affect 11 distinct clients and cost €106,000 together. | `docker compose -f compose.dora.yaml up --build --exit-code-from d11` |
 
-Run either command in the repository root. Each demo starts Redis, sends
+Run any one command in the repository root. Each demo starts Redis, sends
 fictional events, checks the output and exits. Look for PASS. The examples use
 scripted judgments so anyone can reproduce the results without an AI account.
 Each guide explains how to opt into a live model and clean up the containers.
@@ -35,8 +36,9 @@ Each guide explains how to opt into a live model and clean up the containers.
 The lending portal records who successfully generated an offer. A local job
 counts each person once per week. [Run the PDF example](CONNECTORS.md) to
 see two active users become five. A shared supplier API key alone cannot tell
-you how many people used it. The growth sensor prompts a conversation with
-the owner. D39 checks whether the business now relies on the service.
+you how many people used it. D39 can now investigate growth automatically alongside changes in departments,
+applications, spend, customer exposure and fallback availability.
+[Follow the full story](packs/dora/SIGNALS.md) from audit log to risk review.
 
 ### Connect your first system
 

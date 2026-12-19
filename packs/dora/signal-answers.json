@@ -1,0 +1,65 @@
+{
+  "1eba8a539cf9eb0b7c3031031b487d052a32106fd75e5a5d725ab4b6a5d7b5df": {
+    "reviews": [
+      {
+        "id": "mortgage-offers",
+        "impact": "routine",
+        "reason": "The staff preview is optional."
+      }
+    ]
+  },
+  "21bf358bf8b47e1acff9c8ba808039dd50e33f7ab481c337908fb8b9005ad33e": {
+    "reviews": [
+      {
+        "id": "mortgage-offers",
+        "impact": "routine",
+        "reason": "The higher cost and broader adoption alone do not show that offers depend on PDF generation."
+      }
+    ]
+  },
+  "7e9799e1a875afff46c58a9616cb130f5f3bc4ca3d5b8f4c63f6a949b3134d86": {
+    "reviews": [
+      {
+        "id": "mortgage-offers",
+        "impact": "material",
+        "reason": "The customer-facing use across two applications differs from the staff preview. Check whether customers can still receive offers during outages."
+      }
+    ]
+  },
+  "97cc8f27fea257df33572517764b5b93e1242eab6e20993f726062d36489fda4": {
+    "reviews": [
+      {
+        "id": "mortgage-offers",
+        "impact": "routine",
+        "reason": "More users are trying a preview. The catalogue still describes a working alternative."
+      }
+    ]
+  },
+  "a1cea283b57318a8b1fb7682a248c63fc582bb5171d9c31aeee347fef81ceb96": {
+    "reviews": [
+      {
+        "id": "mortgage-offers",
+        "impact": "routine",
+        "reason": "Two applications use the service. Check whether it remains optional during the next review."
+      }
+    ]
+  },
+  "b9fb333f21b41f1f1b10b9320dee2221307e0f7a4b436bfa905e23ea2879b4c3": {
+    "reviews": [
+      {
+        "id": "mortgage-offers",
+        "impact": "material",
+        "reason": "Loss of the alternative conflicts with the optional preview description. Check continuity for mortgage offers."
+      }
+    ]
+  },
+  "db5ca3f0488cd7d7755016a5130bfb490b8e249d551ba1fc72ee81a0ad24d3eb": {
+    "reviews": [
+      {
+        "id": "mortgage-offers",
+        "impact": "routine",
+        "reason": "More departments use the preview. No required step has been identified."
+      }
+    ]
+  }
+}
