@@ -1,0 +1,13 @@
+id: adopt-c-lean
+reason: feature
+actor: mrrasmussendk
+acceptance:
+  - Run the pinned C-Lean Python harness on Business Sensors in GitHub Actions.
+  - Collect the unittest suite and preserve existing broker and Docker checks.
+  - Document how contributors propose changes and reproduce the gate.
+delta:
+  add: []
+  remove: []
+tests:
+  modify: []
+  delete: []

@@ -1,0 +1,20 @@
+components:
+  - name: business_sensors
+    paths: ["business_sensors/**"]
+  - name: examples
+    paths: ["examples/**"]
+    effect: true
+  - name: root
+    paths: ["*"]
+    effect: true
+  - name: tests
+    paths: ["tests/**"]
+    effect: true
+edges:
+  # The host invokes user-supplied sensor and model callbacks during demos.
+  - {from: business_sensors, to: examples}
+  - {from: examples, to: business_sensors}
+  - {from: root, to: business_sensors}
+  - {from: root, to: examples}
+  - {from: tests, to: business_sensors}
+  - {from: tests, to: examples}
