@@ -230,3 +230,73 @@ class PackExamples(unittest.TestCase):
         for status,requests in [("open",["q"]),("quiet",[])]:
             with self.assertRaisesRegex(RuntimeError,"Unexpected"):
                 verify([{}, {}, dict(status=status,requests=requests)],findings)
+
+
+class CaseTransitions(unittest.TestCase):
+    def test_followup_review_at_same_timestamp(self):
+        rows = list(events("B"))
+        approval = replace(rows[-1], data=dict(rows[-1].data, messages=["m0","m1"]))
+        initial = replace(approval, id="first", data=dict(approval.data,confirmed=False))
+        result = run([*rows[:3],rows[-2],initial,approval])
+        self.assertEqual(result[-1]["details"]["stage"], "major")
+        orphan = run([rows[1]])[0]
+        self.assertEqual(orphan["status"],"unknown")
+        self.assertIn("Missing outage",orphan["reason"])
+
+    def test_reject_ambiguous_request_for_documents(self):
+        ctx = Mock()
+        records = {key:SimpleNamespace(data=dict(text="note",title="title")) for key in "PRLA"}
+        for request in ({"read":"A"},{"read":["A"],"unexpected":1},{"read":[]}):
+            ctx.investigate.return_value = request
+            with self.assertRaisesRegex(Unavailable,"Invalid request"):
+                drills._judge(ctx,"question",records)
+
+    def test_population_includes_every_affected_party(self):
+        folder = PACK / "recurring_incidents"
+        rows = list(read_events(folder/"fixtures/events.jsonl"))
+        sample = rows[1]
+        sample.data.update(states=sorted(incidents.EU),counterparts=["bank"])
+        incidents.validate(sample)
+        base = dict(rows[-1].data, clients=len(sample.data["clients"]),counterparts=1)
+        result = incidents.evaluate([sample],base,settings(folder.name)["thresholds"])
+        self.assertEqual(result["totals"]["states"],len(incidents.EU))
+
+    def test_intervals_touch_but_must_not_overlap(self):
+        folder = PACK / "recurring_incidents"
+        rows = list(read_events(folder/"fixtures/events.jsonl"))
+        review = rows[-1]
+        spec = incidents.compile_sensor(settings(folder.name))
+        end = review.available
+        first = replace(rows[1],occurred=end-7200,available=end)
+        second = replace(first,id="second",occurred=end-3600)
+        ctx = Mock(now=end)
+        ctx.investigate.return_value = {"groups":[dict(ids=[first.id,second.id],cause="router")]}
+        ctx.history.return_value = [first,second]
+        self.assertIsNone(spec.observe(review,ctx))
+        for offset,reason in [(-1,"Overlapping"),(1,"Unfinished")]:
+            ctx.history.return_value = [first,replace(second,occurred=second.occurred+offset)]
+            with self.assertRaisesRegex(Unavailable,reason):
+                spec.observe(review,ctx)
+
+    def test_supplier_response_must_be_a_complete_list(self):
+        ctx = Mock()
+        item = dict(id="A",impact="routine",reason="optional")
+        for reply in (dict(reviews=(item,)), dict(reviews=[]), dict(reviews=[item], extra=True)):
+            ctx.investigate.return_value = reply
+            self.assertEqual(supplier.analyze(ctx,dict(question="q"),{},["A"])[1],"unavailable")
+
+    def test_department_decline_never_counts_as_growth(self):
+        row = SimpleNamespace(type="supplier.signal",data=dict(
+            metric="departments",workflow="A"*80,before=6,after=5))
+        self.assertFalse(signals.normalize(row,settings("supplier_drift")["signals"])[-1])
+
+    def test_supplier_export_is_json_lines(self):
+        import runpy
+        from contextlib import redirect_stdout
+        from io import StringIO
+        import json
+        output = StringIO()
+        with redirect_stdout(output):
+            runpy.run_path(str(PACK/"supplier_drift/supplier_context.py"),run_name="__main__")
+        messages = [json.loads(line) for line in output.getvalue().splitlines()]
+        self.assertEqual(messages[-1]["id"],"BCP-1")

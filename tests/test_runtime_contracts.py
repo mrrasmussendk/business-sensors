@@ -122,3 +122,12 @@ class TransportContracts(unittest.TestCase):
     def test_zero_poll_timeout_is_invalid(self):
         with Runtime([]) as host, self.assertRaises(ValueError):
             run_worker(host,Mock(),timeout=0,limit=0)
+
+
+class BacktestMetrics(unittest.TestCase):
+    def test_precision_includes_false_positives(self):
+        other = replace(SAMPLE, id="other",entity="second")
+        population = {("bank","case"):True,("bank","second"):False}
+        report = backtest(review,[SAMPLE,other],population=population)
+        self.assertEqual(report["coverage"]["precision"],0.5)
+        self.assertEqual(report["coverage"]["recall"],1.0)

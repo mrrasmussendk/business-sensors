@@ -88,3 +88,28 @@ class CommandContracts(unittest.TestCase):
         row = json.loads((folder/"tickets.jsonl").read_text().splitlines()[0])
         data = "\n".join(json.dumps(dict(row,ticket=k)) for k in ("z","a"))
         self.assertEqual([e.id for e in connector.events(StringIO(data))],["z","a"])
+
+
+class ReplaySelection(unittest.TestCase):
+    def test_replay_rejects_multiple_sensors(self):
+        with redirect_stderr(StringIO()) as err, self.assertRaises(SystemExit):
+            invoke("replay",str(RULES))
+        self.assertIn("one sensor",err.getvalue())
+
+    def test_existing_file_takes_precedence_over_import_syntax(self):
+        with tempfile.TemporaryDirectory() as folder:
+            rule = Path(folder)/"account:usage.yaml"
+            rule.write_bytes((RULES/"inactive.yaml").read_bytes())
+            self.assertEqual(json.loads(invoke("replay",str(rule)))["trace"], [])
+        with redirect_stderr(StringIO()), self.assertRaises(SystemExit):
+            invoke("validate","examples.retention:retention")
+
+    def test_invalid_prior_note_is_never_sent_to_model(self):
+        spec = load_sensor(RULES/"retention.yaml")
+        for text in ("   ",None):
+            with Runtime([spec]) as host:
+                host.ingest(Event("ticket","ticket.opened","org","account",1,1,dict(text=text)))
+                trigger = Event("use","usage.changed","org","account",2,2,dict(drop_percent=50))
+                result = host.ingest(trigger)[0]
+                self.assertEqual(result["requests"],[])
+                self.assertIn("invalid history",result["reason"])
