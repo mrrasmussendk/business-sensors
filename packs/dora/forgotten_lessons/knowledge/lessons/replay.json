@@ -1,0 +1,10 @@
+{
+  "id": "PIR-27",
+  "version": "2",
+  "tenant": "demo-bank",
+  "service": "settlement",
+  "status": "approved",
+  "published": 1767225600,
+  "expires": 1798761600,
+  "text": "Network rejection does not prove non-processing. Before resending, check final platform status. Hold unresolved instructions for manual review."
+}

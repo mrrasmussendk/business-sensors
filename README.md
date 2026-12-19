@@ -2,7 +2,52 @@
 
 A business sensor watches for a specific problem and tells someone when it deserves attention. It starts working when new information arrives. Nobody has to remember to ask a chatbot.
 
-## Try v0.3 in a minute
+## v0.4 · Will a new runbook repeat an old incident?
+
+A network rejected a settlement instruction, but the platform still processed it.
+Months later, someone proposes **automatically resending every rejected instruction**.
+Who remembers why that could send the same instruction twice?
+
+The **forgotten incident lessons** sensor checks the new procedure against an approved
+lesson when a change arrives. A reviewer gets both passages while there is still
+time to edit the runbook.
+
+```mermaid
+sequenceDiagram
+    participant Change as Change system
+    participant Sensor as Business sensor
+    participant Lore as OpenLore
+    participant Judge as Model
+    participant Owner as Recovery owner
+    Change->>Sensor: Proposed recovery revision
+    Sensor->>Lore: Read approved settlement lesson
+    Lore-->>Sensor: PIR-27, version 2
+    Sensor->>Sensor: Check scope and freeze evidence
+    Sensor->>Judge: Compare both passages
+    Judge-->>Sensor: Possible conflict and quotes
+    Sensor->>Owner: Review automatic resend
+```
+
+Run either demo from the repository root. Both use recorded model answers and need no API key.
+
+```sh
+# Frozen lessons, no knowledge server
+docker compose run --build --rm lessons
+
+# Real OpenLore server with a synthetic incident lesson
+docker compose -f compose.lessons.yaml up --build --exit-code-from lessons lessons
+docker compose -f compose.lessons.yaml down
+```
+
+| Proposed change | What you see |
+|---|---|
+| Automatically resend all rejected instructions | `gap` with both passages |
+| Check final status and send unresolved items to a person | `quiet` |
+| Follow a checklist the sensor cannot see | `uncertain` for manual review |
+
+[See the real incident, YAML, system connections and offline replay](packs/dora/forgotten_lessons/README.md).
+
+## Try v0.4 in a minute
 
 Use Python 3.10+ in a fresh virtual environment. From the repository root, try the
 payment outage example or generate a working sensor of your own.
@@ -37,8 +82,9 @@ Each pack keeps its YAML, compiler, schema, fixtures, demo and tests together.
 
 ## DORA examples
 
-Imagine you work at a bank. Here are four questions the bank wants answered.
+Imagine you work at a bank. Here are five questions the bank wants answered.
 
+- [Forgotten lessons · Will this change repeat a past mistake?](packs/dora/forgotten_lessons/README.md)
 - [Customer impact · Can support conversations change an incident classification?](#customer-impact)
 - [D37 · Did the recovery drill really prove what the report says?](#d37-recovery-drills)
 - [D39 · Could a supplier now stop us issuing mortgages?](#d39-supplier-risk)

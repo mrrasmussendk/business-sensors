@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "business-sensors"
-version = "0.3.0a1"
+version = "0.4.0a1"
 description = "Small proactive programs that watch events and investigate selectively."
 readme = "README.md"
 requires-python = ">=3.10"
@@ -19,14 +19,14 @@ dora = "business_sensors_dora:register"
 
 [tool.setuptools]
 include-package-data = false
-package-dir = {"" = "src", business_sensors_dora = "packs/dora"}
+package-dir = {"" = "src", business_sensors_dora = "packs/dora", business_sensors_openlore = "packs/openlore"}
 packages = [
     "business_sensors", "business_sensors.core", "business_sensors.extensions",
     "business_sensors.cli", "business_sensors.llm", "business_sensors.connectors",
     "business_sensors.brokers", "business_sensors.backtesting",
-    "business_sensors_dora", "business_sensors_dora.customer_impact",
+    "business_sensors_openlore", "business_sensors_dora", "business_sensors_dora.customer_impact",
     "business_sensors_dora.recurring_incidents", "business_sensors_dora.recovery_testing",
-    "business_sensors_dora.supplier_drift",
+    "business_sensors_dora.supplier_drift", "business_sensors_dora.forgotten_lessons",
 ]
 [tool.setuptools.exclude-package-data]
 "*" = ["tests/*"]
