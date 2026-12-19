@@ -74,40 +74,31 @@ jobs:
   dora:
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        service: [impact, d11, d37, d39, signals]
     steps:
       - uses: actions/checkout@v4
-      - run: docker compose -f compose.dora.yaml up --build --exit-code-from d11
+      - run: docker compose up --build --exit-code-from ${{ matrix.service }} ${{ matrix.service }}
       - if: always()
-        run: docker compose -f compose.dora.yaml down -v
-  supplier-drift:
+        run: docker compose --profile dora down -v
+  extension:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
-      - run: docker compose -f compose.d39.yaml up --build --exit-code-from d39
-      - if: always()
-        run: docker compose -f compose.d39.yaml down -v
-  supplier-signals:
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    steps:
-      - uses: actions/checkout@v4
-      - run: docker compose -f compose.signals.yaml up --build --exit-code-from signals
-      - if: always()
-        run: docker compose -f compose.signals.yaml down -v
-  drill-evidence:
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    steps:
-      - uses: actions/checkout@v4
-      - run: docker compose -f compose.d37.yaml up --build --exit-code-from d37
-      - if: always()
-        run: docker compose -f compose.d37.yaml down -v
-  customer-impact:
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    steps:
-      - uses: actions/checkout@v4
-      - run: docker compose -f compose.impact.yaml up --build --exit-code-from impact
-      - if: always()
-        run: docker compose -f compose.impact.yaml down -v
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
+      - run: python -m pip install '.[yaml]' ./examples/custom_sensor
+      - working-directory: examples/custom_sensor
+        run: python -m unittest -v test_stock
+      - working-directory: ${{ runner.temp }}
+        run: |
+          sensors new churn
+          sensors validate churn
+          sensors simulate churn
+          sensors backtest churn
+          sensors run churn --database churn.db < churn/fixtures/events.jsonl
+          sensors simulate warehouse/stock
+          sensors simulate dora/customer_impact

@@ -31,11 +31,12 @@ jobs:
           dotnet build "$RUNNER_TEMP/c-lean/core/src/Gate" -c Release
           echo "$RUNNER_TEMP/c-lean/core/bin" >> "$GITHUB_PATH"
           echo "$RUNNER_TEMP/c-lean/packages/python/bin" >> "$GITHUB_PATH"
-          python -m pip install 'PyYAML>=6,<7' 'jsonschema>=4.18,<5'
+          python -m pip install 'setuptools>=77' wheel 'PyYAML>=6,<7' 'jsonschema>=4.18,<5'
       - name: Check declarations and evaluate the full change
         env:
           BASE: ${{ github.event.pull_request.base.sha }}
         run: |
+          export PYTHONPATH="$RUNNER_TEMP/c-lean/packages/python"
           gate doctor
           gate policy check
           gate check --base "$BASE"

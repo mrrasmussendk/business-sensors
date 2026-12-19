@@ -1,0 +1,2 @@
+{"id":"first","type":"inventory.counted","tenant":"store","entity":"item","occurred":1,"available":1,"data":{"available":10}}
+{"id":"second","type":"inventory.counted","tenant":"store","entity":"item","occurred":2,"available":2,"data":{"available":9}}

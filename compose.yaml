@@ -1,3 +1,12 @@
+x-demo: &demo
+  build: .
+  environment:
+    REDIS_URL: redis://redis:6379/0
+  depends_on:
+    redis:
+      condition: service_healthy
+  profiles: [dora]
+
 services:
   redis:
     image: redis:7-alpine
@@ -7,9 +16,20 @@ services:
       timeout: 2s
       retries: 15
   poc:
-    build: .
-    environment:
-      REDIS_URL: redis://redis:6379/0
-    depends_on:
-      redis:
-        condition: service_healthy
+    <<: *demo
+    profiles: []
+  impact:
+    <<: *demo
+    command: ["python", "-u", "-B", "-m", "packs.dora.customer_impact.demo", "--redis"]
+  d11:
+    <<: *demo
+    command: ["python", "-u", "-B", "-m", "packs.dora.recurring_incidents.demo"]
+  d37:
+    <<: *demo
+    command: ["python", "-u", "-B", "-m", "packs.dora.recovery_testing.demo", "--redis"]
+  d39:
+    <<: *demo
+    command: ["python", "-u", "-B", "-m", "packs.dora.supplier_drift.demo"]
+  signals:
+    <<: *demo
+    command: ["python", "-u", "-B", "-m", "packs.dora.supplier_drift.demo", "--signals"]
