@@ -83,11 +83,20 @@ class Hardening(TestCase):
         with self.assertRaises(ValueError):
             Runtime([], self.path)
 
-    def test_protection_rejects_plaintext_database(self):
+    def legacy_database(self):
         with Runtime([], self.path) as host:
             host.ingest(RAW)
             host.db.execute("DELETE FROM kv WHERE bucket='storage'")
             host.db.commit()
+
+    def test_legacy_workspace_stays_readable_without_crypto(self):
+        self.legacy_database()
+        with Runtime([], self.path) as reopened:
+            self.assertEqual(reopened.ingest(RAW), [])
+            self.assertEqual(reopened._get("clock", RAW.tenant), RAW.available)
+
+    def test_protection_rejects_plaintext_database(self):
+        self.legacy_database()
         with self.assertRaisesRegex(ValueError, "fresh database"):
             Runtime([], self.path, policy=DataPolicy(cipher=Mock()))
 
