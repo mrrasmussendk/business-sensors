@@ -116,8 +116,10 @@ with Runtime(load_sensors(Path("examples/claims"))) as host:
 
 The [existing YAML](../claims/sensor.yaml) routes the sealed event. Persist it
 for backtesting, including quiet results. Only accept captures from a trusted
-producer. The fingerprint detects changes but does not authenticate a sender.
+producer. The HMAC covers the event and receipt. See [key configuration](../../README.md#evidence-keys).
 If Orlog is absent or the ledger cannot be written, expect uncertain review
 without a receipt. Protect the plaintext ledger and keep the software revision
 for replay. The hash chain detects edits with an independently retained ID.
 It cannot prevent deletion.
+
+CI runs `sh examples/evidence/check.sh` in a disposable Compose project and removes its test volume after offline replay.

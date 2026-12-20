@@ -137,7 +137,7 @@ interface. Call `capture_claim(claim)` to route an unverified claim to review.
 
 **Limits.** The check covers one structured fact and citation. It cannot
 establish whether free text was faithfully extracted or the source was correct.
-A snapshot fingerprint detects edits but does not authenticate the sender.
+The HMAC covers the complete event and verdict. See [key configuration](../../README.md#evidence-keys).
 The demo reads the tenant log per claim. For production, isolate the verifier
 from the drill consumer and enforce a deadline in the provider or worker.
 The sample handles raised timeouts and missing providers. It cannot interrupt
@@ -148,7 +148,8 @@ a call that hangs indefinitely. Rechecks and case closure belong to the integrat
 ```sh
 python -m pip install '.[yaml]'
 python -m examples.claims --outage
-sensors backtest examples/claims
+# Public fixture key for this command only. Never use for live events.
+BUSINESS_SENSORS_HMAC_KEY=0101010101010101010101010101010101010101010101010101010101010101 sensors backtest examples/claims
 ```
 
 Backtesting reads [fixed example snapshots](fixtures/events.jsonl) for the report

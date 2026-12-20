@@ -205,3 +205,39 @@ Your integration supplies sensor definitions, Event objects and a publisher. Per
 Use trusted Python programs. Offline mode disables framework model calls and provides no external publisher. It is not a security sandbox for arbitrary code. Database files and recordings can contain sensitive plaintext. Restrict access, redact evidence, and set retention outside this starter. Do not commit credentials or production traces.
 
 This single-writer implementation runs the model inside the event transaction. A crash can repeat a call made before commit. Unknown results commit the input but discard changes to sensor memory. Use a new observation to retry. No distributed state management, automatic history deletion or hosted control plane is included.
+
+## Unknown reviews and retries
+
+When evidence is missing or a model fails, the runtime commits an uncertain
+review with the event. Broker workers publish it on the findings destination
+with `status: unknown` and acknowledge only after confirmation.
+Use `host.pending_reviews()` for undelivered reviews. `host.pending()` still
+returns findings, so an outage cannot increase detection counts.
+
+Save the review's `finding_id`. After recovery call
+`host.retry(review_id, available)` with a current UTC epoch second at or after
+the tenant clock. This runs only the original sensor version, using current
+memory, history and budget. Acknowledging delivery does not consume this
+retry. A second failure creates another review ID linked to the original
+event. Duplicate ingestion remains a no-op. Retry is a fresh assessment.
+For malformed data, repair the upstream history before reassessing.
+
+## Evidence keys
+
+Configure `BUSINESS_SENSORS_HMAC_KEY` with 32 random bytes encoded as 64 hex
+digits from a secret manager. Keep capture and verification inside one
+trusted service. Any holder of this symmetric key can also sign. Without
+configuration, a random process key supports short-lived demos only. Another
+process or restart cannot validate those captures. Preserve the matching key
+for historical replay. Legacy unsigned captures must be recaptured from a
+trusted source. Never deploy the public keys in fixture commands.
+
+## Deployment limits
+
+- SQLite keeps events, model answers and reviews in plaintext. Restrict access,
+  encrypt the volume, minimize input data and define retention before using client data.
+- Model calls hold the SQLite writer lock. Isolate time-sensitive ingestion
+  from model workloads and set provider timeouts. Review the endpoint and
+  remove identifying text before sending customer messages externally.
+- D11 computes exact unions in memory. Load-test expected volumes and use
+  pseudonymous identifiers. Adding per-incident counts double-counts overlap.
