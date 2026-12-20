@@ -6,7 +6,7 @@ from .findings import Unavailable
 from .temporal import seal, unseal
 
 REJECTED = ("EXPIRED", "NOT_YET_VALID", "UNSUPPORTED")
-RESULTS = (*REJECTED, "VERIFIED", "NOT_FOUND", "UNAVAILABLE", "INVALID")
+RESULTS = (*REJECTED, "VERIFIED", "NOT_FOUND", "ABSTAINED", "UNAVAILABLE", "INVALID")
 
 
 class ClaimVerifier(Protocol):
