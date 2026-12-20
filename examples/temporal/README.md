@@ -77,8 +77,9 @@ Run the same scenario using [fixed fixture IDs](fixtures/events.jsonl) in Python
 
 ```sh
 python -m pip install '.[yaml]'
-sensors backtest examples/temporal --cutoff 1777593600
-sensors backtest examples/temporal --cutoff 1780272000
+# Public fixture key for this command only. Never use for live events.
+BUSINESS_SENSORS_HMAC_KEY=0101010101010101010101010101010101010101010101010101010101010101 sensors backtest examples/temporal --cutoff 1777593600
+BUSINESS_SENSORS_HMAC_KEY=0101010101010101010101010101010101010101010101010101010101010101 sensors backtest examples/temporal --cutoff 1780272000
 ```
 
 May returns one open finding. June includes the full history, one open and one
@@ -147,9 +148,7 @@ when creating the adapter. To use your database instead, implement
 [TemporalFactProvider.read](../../src/business_sensors/core/temporal.py).
 Return a scoped `Fact(value, citation, valid_from, recorded_at, valid_to)`
 in epoch seconds or raise `Unavailable` with a safe reason. Use `FixtureFacts`
-for isolated tests. The framework binds the snapshot fingerprint to the event
-and evidence. A fingerprint detects accidental edits. It does not authenticate
-the producer. Accept snapshots only from trusted ingestion.
+for isolated tests. The HMAC binds the event and evidence. See [key configuration](../../README.md#evidence-keys).
 
 Orlog's current workspace is designed for a single writer. Its recall path
 can scan the workspace. Measure the cost before putting it on a busy stream.

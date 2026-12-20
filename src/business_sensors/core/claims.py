@@ -3,7 +3,7 @@ from typing import Protocol
 
 from .events import Event, nonempty
 from .findings import Unavailable
-from .temporal import seal, unseal
+from .temporal import capture_key, seal, unseal
 
 REJECTED = ("EXPIRED", "NOT_YET_VALID", "UNSUPPORTED")
 RESULTS = (*REJECTED, "VERIFIED", "NOT_FOUND", "ABSTAINED", "UNAVAILABLE", "INVALID")
@@ -25,7 +25,7 @@ def capture_claim(event: Event, verifier: ClaimVerifier | None = None) -> Event:
         result = "UNAVAILABLE"
     except (ValueError, KeyError, TypeError):
         result = "INVALID"
-    return seal(event, dict(verdict=result))
+    return seal(event, dict(verdict=result), key=capture_key())
 
 
 def verdict_at(event: Event) -> str:

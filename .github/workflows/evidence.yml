@@ -1,0 +1,15 @@
+name: PostgreSQL evidence
+on: [pull_request, push]
+permissions:
+  contents: read
+
+jobs:
+  recovery:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Run real Orlog and PostgreSQL, stop the database and replay the receipt
+        run: sh examples/evidence/check.sh

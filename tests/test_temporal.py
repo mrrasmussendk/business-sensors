@@ -4,7 +4,7 @@ from dataclasses import asdict, replace
 from io import StringIO
 import json
 from unittest import TestCase
-from unittest.mock import Mock
+from unittest.mock import Mock, patch
 
 from business_sensors import Variant, Unavailable, load_sensor
 from business_sensors.core import digest
@@ -25,6 +25,9 @@ ANSWER = dict(verified=True, abstained=False, claim=QUERY+" = standard",
 
 class Temporal(TestCase):
     def setUp(self):
+        key = patch.dict("os.environ", BUSINESS_SENSORS_HMAC_KEY="01" * 32)
+        key.start()
+        self.addCleanup(key.stop)
         self.plan = Variant(load_sensor(ROOT / "sensor.yaml"))
         self.may = capture(ORIGINAL, ATTR, SOURCE)
         self.june = capture(CORRECTED, ATTR, SOURCE)
