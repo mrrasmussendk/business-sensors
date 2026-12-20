@@ -204,7 +204,11 @@ Your integration supplies sensor definitions, Event objects and a publisher. Per
 
 Use trusted Python programs. Offline mode disables framework model calls and provides no external publisher. It is not a security sandbox for arbitrary code. Database files and recordings can contain sensitive plaintext. Restrict access, redact evidence, and set retention outside this starter. Do not commit credentials or production traces.
 
-This single-writer implementation runs the model inside the event transaction. A crash can repeat a call made before commit. Unknown results commit the input but discard changes to sensor memory. Use a new observation to retry. No distributed state management, automatic history deletion or hosted control plane is included.
+Run one Runtime per worker. Inference happens before the SQLite write
+transaction. The host checks a tenant revision at commit and discards stale
+work if another writer advanced that tenant. Preserve per-tenant ordering and
+redeliver on conflict. Calls can repeat after conflict or crash. Daily budgets
+count committed attempts. A synchronous worker still waits for its own model.
 
 ## Unknown reviews and retries
 
@@ -232,12 +236,46 @@ process or restart cannot validate those captures. Preserve the matching key
 for historical replay. Legacy unsigned captures must be recaptured from a
 trusted source. Never deploy the public keys in fixture commands.
 
-## Deployment limits
+## v0.10 protected deployment
 
-- SQLite keeps events, model answers and reviews in plaintext. Restrict access,
-  encrypt the volume, minimize input data and define retention before using client data.
-- Model calls hold the SQLite writer lock. Isolate time-sensitive ingestion
-  from model workloads and set provider timeouts. Review the endpoint and
-  remove identifying text before sending customer messages externally.
-- D11 computes exact unions in memory. Load-test expected volumes and use
-  pseudonymous identifiers. Adding per-incident counts double-counts overlap.
+Install `python -m pip install '.[privacy,yaml]'`. Supply a separate Fernet
+key from a secret manager. Keep it independent of the evidence HMAC key.
+Use a fresh database. Existing plaintext files require separate migration.
+
+```python
+import os
+from business_sensors import ChatModel, Runtime, load_sensor
+from business_sensors.core.privacy import DataPolicy
+
+# Disable all external model requests until a release policy is approved.
+policy = DataPolicy.protected(os.environ["SENSOR_STORAGE_KEY"].encode())
+with Runtime([load_sensor("examples/claims/drill.yaml")], "protected.db", policy=policy) as host:
+    print(len(host.pending_reviews()))
+```
+
+For an approved endpoint, supply both an exact URL and a function that
+returns only permitted evidence. For example, a count-only sensor can use
+`redact=lambda data: {"count": len(data["messages"])}`. A sensor that needs
+the original text should stay disabled until a suitable release policy exists.
+The check covers evidence passed to the configured model. Keep prompts static
+and treat custom adapters as trusted code. A missing approval or redactor
+produces an unknown review when the sensor requests inference.
+
+| Data | Protected mode |
+|---|---|
+| Event bodies, sensor state, findings and reviews | Encrypted before SQLite writes |
+| Model responses | Recording disabled. Sensor-derived findings can still include model output |
+| IDs, topics, tenant, timestamps and lookup keys | Visible. Use opaque identifiers |
+| Broker messages, external ledgers and logs | Govern separately |
+
+The default remains compatible with existing plaintext workspaces. Define
+access, retention and deletion procedures for databases, backups, logs and
+broker destinations. Endpoint approval and supplier review belong to the
+deploying organisation. Encryption alone does not establish compliance.
+
+## Support scope
+
+The primary path is the Python runtime with SQLite and YAML. Broker and
+framework adapters are optional integrations. Packs own their own rules and
+fixtures. Keep new domain logic in packs and test behavioural changes against
+the primary path before expanding the adapter matrix.

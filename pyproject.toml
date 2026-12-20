@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "business-sensors"
-version = "0.9.0a1"
+version = "0.10.0a1"
 description = "Small proactive programs that watch events and investigate selectively."
 readme = "README.md"
 requires-python = ">=3.10"
@@ -33,6 +33,7 @@ packages = [
 "*" = ["tests/*"]
 
 [project.optional-dependencies]
+privacy = ["cryptography>=43"]
 yaml = ["PyYAML>=6,<7", "jsonschema>=4.18,<5"]
 kafka = ["confluent-kafka>=2.3,<3"]
 rabbitmq = ["pika>=1.3,<2"]

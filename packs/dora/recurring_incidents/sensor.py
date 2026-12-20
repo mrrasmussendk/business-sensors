@@ -1,4 +1,5 @@
 """Advisory recurring-incident screen for one service with stable baselines."""
+import re
 from calendar import monthrange
 from dataclasses import dataclass
 from datetime import datetime, timezone
@@ -32,12 +33,33 @@ def number(value):
     return type(value) is int and value >= 0
 
 
+HEX_BASE = 16
+BITMAP_DIGITS = 2_500_000
+
+
+def distinct_clients(data):
+    """Use one stable tenant-local ordinal dictionary across a whole review."""
+    if all("client_bitmap" not in d for d in data):
+        return len({item for d in data for item in d["clients"]})
+    union = 0
+    namespace = data[0].get("client_index")
+    require(isinstance(namespace, str) and namespace.strip(), "Missing client index")
+    for d in data:
+        require(d.get("client_index") == namespace and "clients" not in d, "Mixed client indexes")
+        bits = d.get("client_bitmap")
+        require(isinstance(bits, str) and len(bits) <= BITMAP_DIGITS
+                and re.fullmatch("[0-9a-fA-F]+", bits), "Invalid client bitmap")
+        union |= int(bits, HEX_BASE)
+    return union.bit_count()
+
+
 def validate(row):
     d = row.data
     require(all(type(d.get(k)) is bool for k in FLAGS), "Missing incident assessment flags")
     require(isinstance(d.get("note"), str) and 0 < len(d["note"].strip())
             and len(d["note"]) <= 2000, "Invalid cause evidence")
-    for k in ("clients", "counterparts", "states"):
+    fields = ("counterparts", "states") if "client_bitmap" in d else ("clients", "counterparts", "states")
+    for k in fields:
         require(isinstance(d.get(k), list) and all(isinstance(s, str) and s.strip()
                 for s in d[k]), f"Invalid {k}")
     require(set(d["states"]) <= EU, "Expected affected EU member states")
@@ -61,7 +83,7 @@ def evaluate(rows, base, t):
     for d in data:
         for key, amount in d["transactions"].items():
             require(transactions.setdefault(key, amount) == amount, "Conflicting transaction values")
-    clients, counterparts = count("clients"), count("counterparts")
+    clients, counterparts = distinct_clients(data), count("counterparts")
     require(clients <= base["clients"] and counterparts <= base["counterparts"],
             "Inconsistent service population")
     totals = dict(clients=clients, counterparts=counterparts, transactions=len(transactions),
