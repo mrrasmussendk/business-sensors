@@ -1,0 +1,14 @@
+api: sensors/v1
+name: dora.failed-drill
+input:
+  event: recovery.drill
+  fields:
+    result: {type: string}
+when:
+  all:
+    - {field: result, op: eq, value: failed}
+cooldown_seconds: 0
+output:
+  issue: recovery.restore-failure
+  severity: 3
+  summary: Investigate the failed restore test.
