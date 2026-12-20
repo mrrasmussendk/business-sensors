@@ -6,7 +6,8 @@ from pathlib import Path
 import sys
 
 from business_sensors import Event, Runtime, load_sensor
-from business_sensors_openlore import OpenLore
+from .. import OpenLore
+
 
 ROOT = Path(__file__).parent
 FIXTURES = ROOT / "fixtures"

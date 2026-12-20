@@ -1,0 +1,26 @@
+[build-system]
+requires = ["hatchling>=1.27,<2"]
+build-backend = "hatchling.build"
+
+[project]
+name = "business-sensors-core"
+version = "0.6.0a1"
+requires-python = ">=3.10"
+license = "MIT"
+description = "Business Sensors runtime and CLI without domain packs"
+
+[project.scripts]
+sensors = "business_sensors.__main__:main"
+
+[project.optional-dependencies]
+yaml = ["PyYAML>=6,<7", "jsonschema>=4.18,<5"]
+kafka = ["confluent-kafka>=2.3,<3"]
+rabbitmq = ["pika>=1.3,<2"]
+redis = ["redis>=5,<9"]
+brokers = ["confluent-kafka>=2.3,<3", "pika>=1.3,<2", "redis>=5,<9"]
+
+[tool.hatch.build.targets.wheel]
+packages = ["business_sensors"]
+
+[tool.pyright]
+typeCheckingMode = "strict"

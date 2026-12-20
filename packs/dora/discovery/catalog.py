@@ -51,6 +51,14 @@ def payload(event: Event, catalog: dict, names: tuple) -> dict:
         raise Unavailable("Expected service IDs")
     nonempty(*links)
     data = dict(procedure=text, dependencies=sorted(set(links)), catalog=scoped(catalog, event, names))
+    if "lineage" in event.data:
+        link = event.data["lineage"]
+        if not isinstance(link, dict) or set(link) != {"previous", "approval", "lesson_id"}:
+            raise Unavailable("Invalid reassessment lineage")
+        nonempty(*link.values())
+        if digest([event.tenant, link]) != event.id:
+            raise Unavailable("Invalid revision ID")
+        data["lineage"] = link.copy()
     if len(encode(data).encode()) > MAX_BYTES:
         raise Unavailable("Oversized evidence")
     return dict(data, fingerprint=digest([event.tenant, event.entity, event.available, data]))

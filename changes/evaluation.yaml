@@ -1,0 +1,15 @@
+id: evaluation
+reason: feature
+actor: mrrasmussendk
+acceptance:
+  - Distinguish detections, abstentions, missed risks, false positives and review workload across the framework and packs.
+  - Report model usage and cost estimates and compare versions at the same historical cutoff.
+  - Reassess open revisions against newly approved lessons with linked snapshots and bounded cross-team retrieval.
+  - Document a versioned sensor contract and independently installable packs with reproducible offline examples.
+  - Regress the missing-record bug and verify the feature with C-Lean before publishing.
+delta:
+  add: []
+  remove: []
+tests:
+  modify: []
+  delete: []

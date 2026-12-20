@@ -57,6 +57,7 @@ to your monitoring system separately. Duplicate deliveries produce no evaluation
 | input.event | One trigger type. Ingest history events through the same stream before the trigger. |
 | input.fields | Required top-level data keys with integer, number, boolean or string types. Numeric min and max are inclusive. Extra event fields are ignored by checks. |
 | when | Choose all or any over a nonempty list of field, op, value checks. Use eq or ne for every type, plus gt, gte, lt or lte for numbers. |
+| judge.uncertain_labels | Optional list such as `[needs_review]`. Give each listed label a severity from 1 to 3. It emits a review with `uncertain: true` and earns no detection credit. Other positive severities retain their existing meaning. |
 | judge.fields | Optional list of declared fields to send from the trigger. |
 | judge.history | Optional named lists of prior scalar values from event.data, newest occurrence first. Each needs event, field, days and limit (1–100). Scope is the same tenant and entity at trigger availability. |
 | judge.question, judge.result | The question and the key to read from the returned object. Supply fields, history or both. Missing history produces unknown before calling the judge. |

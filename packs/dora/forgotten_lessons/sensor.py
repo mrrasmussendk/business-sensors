@@ -77,6 +77,7 @@ def compile_sensor(doc: dict):
         decision = details["decision"]
         if decision == "consistent":
             return
-        return Review(output["issue"], GAP if decision == "gap" else 1, output[decision], details)
+        return Review(output["issue"], GAP if decision == "gap" else 1, output[decision], details,
+                      uncertain=decision == "uncertain")
 
     return observe

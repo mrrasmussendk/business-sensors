@@ -85,14 +85,15 @@ class Runtime:
         last = self._get("alerts", key)
         status = "open"
         if last:
-            if finding.severity > last["severity"]:
+            resolved = last.get("uncertain") and not finding.uncertain
+            if resolved or finding.severity > last["severity"]:
                 status = "escalate"
             elif ctx.now-last["at"] < s.cooldown:
-                return dict(result, status="suppressed")
+                return dict(result, status="suppressed", uncertain=finding.uncertain)
             else:
                 status = "remind"
         fid = digest([key, e.id, s.version])
         message = dict(result, status=status, finding_id=fid, **asdict(finding))
-        self._put("alerts", key, {"at":ctx.now, "severity":finding.severity})
+        self._put("alerts", key, {"at":ctx.now, "severity":finding.severity, "uncertain":finding.uncertain})
         self.db.execute("INSERT INTO outbox VALUES(?,?)", (fid,encode(message)))
         return message

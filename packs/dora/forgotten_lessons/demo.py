@@ -4,7 +4,8 @@ import os
 from pathlib import Path
 
 from business_sensors import Event, Runtime, load_sensor
-from business_sensors_openlore import OpenLore
+from .. import OpenLore
+
 from .sensor import capture
 
 ROOT = Path(__file__).parent

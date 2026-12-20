@@ -105,3 +105,10 @@ Replay never reads the current catalog. A digest detects edits but cannot authen
   Literal quote checks cannot establish whether the model understood the text
   or overlooked another lesson. Keep mandatory checks in the
   [fixed lesson pack](../forgotten_lessons/README.md) when coverage is required.
+
+## Larger catalogs and approvals
+
+[Try the indexed example](../../../docs/evaluation.md#when-a-new-lesson-arrives).
+Use an authorized export to build a tenant-specific shortlist before capture.
+The optional index preserves the existing snapshot limits. It does not expand
+the HTTP provider's response limit or subscribe to an approval feed for you.

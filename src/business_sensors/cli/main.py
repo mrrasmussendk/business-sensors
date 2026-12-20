@@ -4,7 +4,7 @@ import json
 import os
 from pathlib import Path
 import sys
-from .projects import offline, project_path, scaffold
+from .projects import offline, project_path, read_answers, scaffold
 from .. import ChatModel, Event, Runtime, backtest, load_sensors
 
 
@@ -27,8 +27,19 @@ def main():
     parser.add_argument("--model-id", default="fixture-v1")
     parser.add_argument("--database", type=Path)
     parser.add_argument("--population", type=Path)
+    parser.add_argument("--cutoff", type=int)
+    parser.add_argument("--cost-per-call-micros", type=int, default=0)
+    parser.add_argument("--against")
+    parser.add_argument("--against-records", type=Path)
+    parser.add_argument("--against-model-id")
     parser.add_argument("--live", action="store_true", help="Enable configured model calls in run mode")
     args = parser.parse_args()
+    if args.against_records or args.against_model_id:
+        if not args.against:
+            parser.error("Provide --against to compare recordings or models")
+    args.against_model_id = args.against_model_id or args.model_id
+    if args.mode != "backtest" and (args.cutoff is not None or args.against or args.cost_per_call_micros):
+        parser.error("Cutoff, comparison and price apply only to backtest")
     try:
         if args.mode == "new":
             print(scaffold(args.program))
@@ -59,7 +70,7 @@ def main():
         return
     if args.mode == "replay" and len(specs) != 1:
         parser.error("Replay one sensor file at a time")
-    records = json.loads(args.records.read_text()) if args.records else {}
+    records = read_answers(None, args.records)
     if args.mode=="replay":
         population = None
         if args.population:

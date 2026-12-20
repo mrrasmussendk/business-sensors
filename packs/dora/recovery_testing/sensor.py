@@ -78,5 +78,6 @@ def compile_sensor(doc):
             return
         return DrillReview(output["issue"], output["severity"][decision], output["summary"],
                            dict(action="review_required", decision=decision, reason=reason,
-                                citations=citations, method="model" if citations else "fallback"))
+                                citations=citations, method="model" if citations else "fallback"),
+                           uncertain=decision == "uncertain")
     return observe
