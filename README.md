@@ -11,6 +11,7 @@ threshold works without an LLM, broker or knowledge server.
 | Framework | Event handling, state, budgets, replay, CLI and broker adapters | [src/business_sensors](src/business_sensors/) |
 | Sensor packs | Domain rules, schemas and judgment prompts | [DORA](packs/dora/) |
 | Knowledge provider | Read documents for sensors that need them | [OpenLore](packs/openlore/) |
+| Temporal facts | Resolve a cited value using its effective date and the decision cutoff | [Orlog or your own database](examples/temporal/README.md) |
 | Examples | Sample integrations, Docker scenarios and synthetic data | [Example guide](examples/README.md) |
 
 The framework accepts an **event** and runs the sensors subscribed to its type.
@@ -18,9 +19,23 @@ Your sensor decides which evidence matters. The result is a **finding**, a
 quiet evaluation or an unknown outcome. Your integration decides where a
 finding goes.
 
+## Why did D39 flag the PDF supplier in May?
+
+The mortgage team classifies its PDF workflow as critical. In May the approved
+register still says standard. In June someone corrects the register back to
+April. A lookup of today's row would hide the gap the sensor saw in May.
+
+```sh
+docker compose -f compose.temporal.yaml run --build --rm temporal
+```
+
+The v0.7 demo uses real Orlog in a disposable workspace. It keeps both records,
+then replays the May finding and the quiet June reassessment offline.
+[See the sequence diagrams and database comparison](examples/temporal/README.md).
+
 ## Did the sensor actually detect a risk?
 
-Try v0.6 from a checkout after installing the YAML bundle below.
+Try this from a checkout after installing the YAML bundle below.
 
 ```sh
 sensors backtest dora/discovery --cutoff 1770000001 \

@@ -4,11 +4,11 @@ build-backend = "hatchling.build"
 
 [project]
 name = "business-sensors-openlore"
-version = "0.6.0a1"
+version = "0.7.0a1"
 description = "Read-only OpenLore adapter for Business Sensors"
 license = "MIT"
 requires-python = ">=3.10"
-dependencies = ["business-sensors-core==0.6.0a1"]
+dependencies = ["business-sensors-core==0.7.0a1"]
 
 [tool.hatch.build.targets.wheel]
 include = ["__init__.py"]

@@ -1,0 +1,11 @@
+services:
+  temporal:
+    build:
+      context: .
+      dockerfile: Dockerfile.temporal
+    network_mode: none
+    read_only: true
+    tmpfs:
+      - /tmp:mode=1777
+    environment:
+      HOME: /tmp

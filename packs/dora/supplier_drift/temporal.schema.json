@@ -1,0 +1,18 @@
+{
+  "type": "object", "additionalProperties": false,
+  "required": ["api","name","version","input","output"],
+  "definitions": {"text": {"type":"string","pattern":"\\S"}},
+  "properties": {
+    "api": {"const":"dora/d39-temporal-v1"},
+    "name": {"$ref":"#/definitions/text"},
+    "version": {"$ref":"#/definitions/text"},
+    "input": {
+      "type":"object", "additionalProperties":false, "required":["event","attribute"],
+      "properties":{"event":{"$ref":"#/definitions/text"},"attribute":{"type":"string","pattern":"^[a-z_]+$"}}
+    },
+    "output": {
+      "type":"object", "additionalProperties":false, "required":["issue","review","gap"],
+      "properties":{"issue":{"$ref":"#/definitions/text"},"review":{"$ref":"#/definitions/text"},"gap":{"$ref":"#/definitions/text"}}
+    }
+  }
+}
