@@ -1,0 +1,14 @@
+id: runtime-hardening
+reason: feature
+actor: mrrasmussendk
+acceptance:
+  - Keep slow model calls outside the SQLite writer lock and reject conflicting same-tenant commits.
+  - Offer encrypted SQLite payloads, response minimization and explicit model egress controls.
+  - Exercise large overlapping D11 client populations and document deployment limits and supported surfaces.
+  - Preserve broker delivery and replay behaviour and run C-Lean.
+delta:
+  add: []
+  remove: []
+tests:
+  modify: []
+  delete: []
