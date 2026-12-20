@@ -1,0 +1,10 @@
+FROM python:3.12-slim
+WORKDIR /app
+RUN pip install --no-cache-dir 'orlog @ https://codeload.github.com/mrrasmussendk/Orlog/tar.gz/92eef967de11c67ac36ea829c96e5ba78ddf2e26#sha256=36cffcd647a924b969f74d0ce414a86591ef070995dc9d5f950f124b37e49ebb'
+COPY pyproject.toml setup.py README.md LICENSE ./
+COPY src/ src/
+COPY packs/ packs/
+RUN pip install --no-cache-dir '.[yaml]'
+COPY examples/ examples/
+USER 10001:10001
+CMD ["python", "-B", "-m", "examples.temporal"]

@@ -1,0 +1,14 @@
+id: temporal
+reason: feature
+actor: mrrasmussendk
+acceptance:
+  - Offer an optional Orlog temporal provider and a fixture implementation with independent effective and knowledge cutoffs.
+  - Freeze evidence for D39 offline replay, keeping corrections separate and routing unverifiable facts to uncertain review.
+  - Demonstrate the retrospective supplier correction in Docker with a YAML binding and explain the sequence and database trade-offs.
+  - Exercise point-in-time tests and run C-Lean before opening a PR.
+delta:
+  add: []
+  remove: []
+tests:
+  modify: []
+  delete: []

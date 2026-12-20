@@ -1,0 +1,10 @@
+api: dora/d39-temporal-v1
+name: dora.supplier-assessment-history
+version: "1"
+input:
+  event: supplier.function-classified
+  attribute: classification
+output:
+  issue: dora.supplier-scope-review
+  review: Ask the owner for a verified assessment before deciding.
+  gap: The assessed classification differs from the function owner's record.
