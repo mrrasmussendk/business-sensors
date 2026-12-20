@@ -128,5 +128,5 @@ def compile_sensor(doc):
                        fallback=[k for k in uncertain if m["messages"][k]["method"] == "fallback"],
                        assessment=assessment or None)
         return Impact(out["issue"], {"review": 1, "urgent": 2, "major": 3}[stage],
-                      out[stage], details)
+                      out[stage], details, uncertain=stage != "major")
     return observe

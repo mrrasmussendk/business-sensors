@@ -3,7 +3,7 @@ import json
 from pathlib import Path
 import re
 
-from ..backtesting.replay import backtest
+from ..backtesting.replay import Variant, compare
 from ..core import Event
 from ..extensions.declarative import load_sensor
 from ..extensions.registry import installed_registry
@@ -59,21 +59,34 @@ def read_events(path: Path):
                 yield Event(**json.loads(line))
 
 
+def read_answers(path: Path | None, override: Path | None):
+    if override:
+        return json.loads(override.read_text())
+    if path is None:
+        return {}
+    return json.loads(path.read_text()) if path.exists() else {}
+
+
 def evaluate(args):
     root = project_path(args.program)
     manifest = root / "sensor.yaml" if root.is_dir() else root
     fixtures = manifest.parent / "fixtures"
     events = args.events or fixtures / "events.jsonl"
-    answers = args.records or fixtures / "answers.json"
-    records = json.loads(answers.read_text()) if args.records or answers.exists() else {}
+    records = read_answers(fixtures / "answers.json", args.records)
     roster = None
     if args.population:
         rows = json.loads(args.population.read_text())
         roster = {(r["tenant"], r["entity"]): r["positive"] for r in rows}
         if len(rows) != len(roster):
             raise ValueError("Duplicate population row")
-    return backtest(load_sensor(manifest), read_events(events), records=records,
-                    model_id=args.model_id, population=roster)
+    baseline = Variant(load_sensor(manifest), records, args.model_id, args.cost_per_call_micros)
+    if args.against:
+        other = project_path(args.against)
+        rule = other / "sensor.yaml" if other.is_dir() else other
+        saved = read_answers(rule.parent / "fixtures/answers.json", args.against_records)
+        candidate = Variant(load_sensor(rule), saved, args.against_model_id, args.cost_per_call_micros)
+        return compare(dict(baseline=baseline, candidate=candidate), read_events(events), roster, args.cutoff)
+    return baseline.run(read_events(events), roster, args.cutoff)
 
 
 def offline(args):

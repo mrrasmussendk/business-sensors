@@ -85,7 +85,8 @@ def investigate_signal(event, ctx, doc):
     details = dict(action="review_required", assessment_event=baseline.get("event"),
                    dependency_event=inventory.get("event"), trigger=metric,
                    signals=context, model_status=status, gaps=[gap])
-    return SupplierReview(output["issue"], output["severity"][priority], output["summary"], details)
+    return SupplierReview(output["issue"], output["severity"][priority], output["summary"], details,
+                          uncertain=basis == "uncertain")
 
 
 def compile_sensor(doc):
@@ -146,5 +147,6 @@ def compile_sensor(doc):
             severity = max(out["severity"][g["basis"]] for g in gaps)
             return SupplierReview(out["issue"], severity, out["summary"], dict(
                 action="review_required", assessment_event=assessment["event"] if assessment else None,
-                dependency_event=observed["event"], model_status=status, gaps=gaps))
+                dependency_event=observed["event"], model_status=status, gaps=gaps),
+                uncertain=all(g["basis"] == "uncertain" for g in gaps))
     return observe

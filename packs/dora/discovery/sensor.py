@@ -50,21 +50,24 @@ def compile_sensor(doc: dict) -> Discovery:
     output = doc["output"]
 
     def observe(event: Event, ctx: Context):
+        source = {}
         try:
             rows = rank(event, names)
+            source = dict(fingerprint=event.data["fingerprint"], lineage=event.data.get("lineage"))
             selected = select(ctx, event, rows, doc)
             question = doc["judge"]["question"]
             matches = [check(ctx, row, event.data["procedure"], question) for row in selected]
             decisions = {match["decision"] for match in matches}
             verdict = "uncertain" if "uncertain" in decisions else "consistent"
             details = dict(decision="gap" if "gap" in decisions else verdict, matches=matches,
-                           searched=len(rows), fingerprint=event.data["fingerprint"])
+                           searched=len(rows), **source)
         except (ValueError, Unavailable):
-            details = dict(decision="uncertain", reason="Verify discovery scope, snapshot and selection")
+            details = dict(decision="uncertain", reason="Verify discovery scope, snapshot and selection", **source)
         decision = details["decision"]
         if decision == "consistent":
             return
-        return Review(output["issue"], GAP if decision == "gap" else 1, output[decision], details)
+        return Review(output["issue"], GAP if decision == "gap" else 1, output[decision], details,
+                      uncertain=decision == "uncertain")
 
     return Discovery(doc["name"], doc["version"], tuple(doc["input"]["events"]),
                      0, doc["judge"]["daily_calls"], observe, names)

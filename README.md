@@ -18,6 +18,21 @@ Your sensor decides which evidence matters. The result is a **finding**, a
 quiet evaluation or an unknown outcome. Your integration decides where a
 finding goes.
 
+## Did the sensor actually detect a risk?
+
+Try v0.6 from a checkout after installing the YAML bundle below.
+
+```sh
+sensors backtest dora/discovery --cutoff 1770000001 \
+  --population examples/discovery_population.json --against dora/discovery \
+  --against-model-id missing-recordings --cost-per-call-micros 1000
+```
+
+The same risky payment change reaches a reviewer twice across two independent runs.
+With recorded evidence the sensor detects the gap. Without the answer it asks
+for help and scores zero detections. [Read the scores, install separate packs
+and replay a new lesson](docs/evaluation.md).
+
 ## Build your first sensor
 
 From a checkout with Python 3.10+ and a fresh virtual environment, run
@@ -151,7 +166,7 @@ Your integration supplies sensor definitions, Event objects and a publisher. Per
 - All input events become history. Only subscribed types run a sensor. Prior events outside the topic are still queryable. History is scoped to tenant and entity, excludes the current input and filters by occurrence within the lookback window. Submit incremental facts as immutable events. Resolve corrections in application logic.
 - Replay uses a fresh in-memory store, ordered by availability, preserving input order for ties. Live ingestion rejects backwards availability within a tenant. Memory is per sensor version, tenant and entity. Cooldown keys use sensor name, tenant, entity and issue. A higher severity can escalate immediately. Equal or lower severity may remind once cooldown expires.
 - The daily limit counts accepted investigation attempts per sensor name and tenant per UTC day. It does not bound tokens or currency. There is no model call unless the sensor explicitly requests one and a model is configured.
-- The optional population maps each eligible tenant and entity to a known outcome in one scoring window. Precision and recall count distinct entities with at least one emitted finding. Triggered means a subscription matched, even if a later check stayed quiet. One unknown withholds both scores because later suppression or budgets may also change. Do not mix observation times with later outcomes. Choose the cutoff before scoring and keep outcome labels out of the input stream.
+- Precision and recall use distinct tenant/entity pairs with known outcomes. An uncertain review adds workload and earns no detection credit. An unhandled unknown withholds both scores. Include eligible entities that never triggered and keep outcome labels separate from the event stream.
 - Backtests measure detection. They cannot establish whether an intervention caused a business outcome. Missing historical data, event completeness and the accuracy of supplied labels remain the caller's responsibility.
 
 ## Scope of this release

@@ -1,0 +1,25 @@
+[build-system]
+requires = ["hatchling>=1.27,<2"]
+build-backend = "hatchling.build"
+
+[project]
+name = "business-sensors-dora"
+version = "0.6.0a1"
+description = "DORA sensor packs and offline fixtures"
+license = "MIT"
+requires-python = ">=3.10"
+dependencies = ["business-sensors-core[yaml]==0.6.0a1"]
+
+[project.entry-points."business_sensors.extensions"]
+dora = "business_sensors_dora:register"
+
+[project.optional-dependencies]
+openlore = ["business-sensors-openlore==0.6.0a1"]
+
+[tool.hatch.build.targets.wheel]
+include = ["**/*.py", "**/sensor.yaml", "**/schema.json", "**/fixtures/*.jsonl", "**/fixtures/answers.json", "discovery/knowledge/catalog.json"]
+exclude = ["**/tests/**", "demo_support.py", "customer_impact/demo.py", "recovery_testing/demo.py", "recurring_incidents/demo.py", "supplier_drift/demo.py", "supplier_drift/supplier_context.py"]
+sources = {"" = "business_sensors_dora"}
+
+[tool.pyright]
+typeCheckingMode = "strict"

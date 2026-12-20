@@ -1,4 +1,4 @@
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Callable
 
 from .events import DAY, nonempty
@@ -14,8 +14,11 @@ class Finding:
     issue: str
     severity: int
     summary: str
+    uncertain: bool = field(default=False, kw_only=True)
 
     def __post_init__(self):
+        if type(self.uncertain) is not bool:
+            raise ValueError("Expected boolean uncertainty")
         nonempty(self.issue, self.summary)
         if type(self.severity) is not int or self.severity not in SEVERITIES:
             raise ValueError("Severity must be 1, 2 or 3")

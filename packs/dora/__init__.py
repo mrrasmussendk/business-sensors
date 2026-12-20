@@ -3,6 +3,15 @@ from pathlib import Path
 from business_sensors import Registry
 
 
+def OpenLore(origin: str, path: str, token: str):
+    """Import the optional adapter only for a connected demonstration."""
+    try:
+        from business_sensors_openlore import OpenLore as Reader
+    except ModuleNotFoundError as exc:
+        raise SystemExit("Install business-sensors-openlore to read a remote catalog") from exc
+    return Reader(origin, path, token)
+
+
 def register(registry: Registry):
     from .customer_impact import sensor as impact
     from .recurring_incidents import sensor as incidents

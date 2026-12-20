@@ -79,6 +79,10 @@ def _compile(doc):
             raise ValueError(f"Expected eq or ne for {field}")
     output = doc["output"]
 
+    abstain = set(judge.get("uncertain_labels", []))
+    if any(not output["severity"].get(label) for label in abstain):
+        raise ValueError("Uncertain labels require a positive review severity")
+
     @sensor(doc["name"], doc["input"]["event"], version=doc.get("version", "1"),
             cooldown=doc.get("cooldown_seconds", 7 * DAY), daily_calls=doc.get("daily_calls", 20))
     def observe(event, ctx):
@@ -90,6 +94,7 @@ def _compile(doc):
                 raise Unavailable(f"Missing or invalid field: {name}")
         if not combine(OPS[c["op"]](event.data[c["field"]], c["value"]) for c in checks):
             return
+        label = ""
         severity = output["severity"]
         if judge:
             evidence = {k: event.data[k] for k in selected}
@@ -106,7 +111,7 @@ def _compile(doc):
             severity = severity[label]
             if severity == 0:
                 return
-        return Finding(output["issue"], severity, output["summary"])
+        return Finding(output["issue"], severity, output["summary"], uncertain=label in abstain)
 
     return observe
 
