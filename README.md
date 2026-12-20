@@ -12,12 +12,27 @@ threshold works without an LLM, broker or knowledge server.
 | Sensor packs | Domain rules, schemas and judgment prompts | [DORA](packs/dora/) |
 | Knowledge provider | Read documents for sensors that need them | [OpenLore](packs/openlore/) |
 | Temporal facts | Resolve a cited value using its effective date and the decision cutoff | [Orlog or your own database](examples/temporal/README.md) |
+| Claim verification | Check a reporting agent's structured claim against its cited record | [Optional Orlog verifier](examples/claims/README.md) |
 | Examples | Sample integrations, Docker scenarios and synthetic data | [Example guide](examples/README.md) |
 
 The framework accepts an **event** and runs the sensors subscribed to its type.
 Your sensor decides which evidence matters. The result is a **finding**, a
 quiet evaluation or an unknown outcome. Your integration decides where a
 finding goes.
+
+## Did Payments really pass its recovery test?
+
+Payments failed in May. An agent's June draft says it passed and cites a real
+test from Cards. v0.8 raises two independent findings. Operations gets the
+failed drill. The report owner gets the misleading citation. If Orlog is
+unavailable, Operations still gets the failure and the report owner gets
+an uncertain review.
+
+```sh
+docker compose -f compose.claims.yaml run --build --rm claims
+```
+
+[Run the four drafts, simulate an outage and see both sequences](examples/claims/README.md).
 
 ## Why did D39 flag the PDF supplier in May?
 

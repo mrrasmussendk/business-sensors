@@ -61,17 +61,26 @@ def capture(event: Event, attribute: str, provider: TemporalFactProvider) -> Eve
         evidence = dict(attribute=attribute, fact=asdict(fact))
     except (Unavailable, ValueError, TypeError, OSError) as exc:
         evidence = dict(attribute=attribute, abstention=str(exc) if isinstance(exc, Unavailable) else "Invalid or unavailable evidence")
+    return seal(event, evidence)
+
+
+def seal(event: Event, evidence: dict) -> Event:
     original = asdict(event)
     stamp = digest([original, evidence])
     return replace(event, data=dict(source=original["data"], evidence=evidence, fingerprint=stamp))
 
 
-def evidence_at(event: Event, attribute: str) -> Fact:
+def unseal(event: Event) -> dict:
     data = event.data
     source = replace(event, data=data["source"])
     evidence = data["evidence"]
     if digest([asdict(source), evidence]) != data["fingerprint"]:
         raise Unavailable("Snapshot mismatch")
+    return evidence
+
+
+def evidence_at(event: Event, attribute: str) -> Fact:
+    evidence = unseal(event)
     if evidence["attribute"] != attribute:
         raise Unavailable("Wrong attribute")
     if "abstention" in evidence:

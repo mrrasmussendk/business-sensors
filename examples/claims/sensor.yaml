@@ -1,0 +1,9 @@
+api: dora/recovery-claim-v1
+name: dora.recovery-report
+version: "1"
+input:
+  event: recovery.claim
+output:
+  issue: recovery.report-evidence
+  gap: The cited record does not support this recovery claim.
+  review: Evidence could not be verified. Ask the report owner to check it.

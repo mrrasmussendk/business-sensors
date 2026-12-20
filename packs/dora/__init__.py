@@ -16,6 +16,7 @@ def register(registry: Registry):
     from .customer_impact import sensor as impact
     from .recurring_incidents import sensor as incidents
     from .recovery_testing import sensor as recovery
+    from .recovery_testing import claims
     from .supplier_drift import sensor as supplier
     from .supplier_drift import temporal
     from .forgotten_lessons import sensor as lessons
@@ -29,3 +30,4 @@ def register(registry: Registry):
         registry.register(api, folder / "schema.json", module.compile_sensor)
         registry.add_pack(f"dora/{folder.name}", folder)
     registry.register("dora/d39-temporal-v1", Path(temporal.__file__).with_suffix(".schema.json"), temporal.compile_sensor)
+    registry.register("dora/recovery-claim-v1", Path(claims.__file__).with_suffix(".schema.json"), claims.compile_sensor)

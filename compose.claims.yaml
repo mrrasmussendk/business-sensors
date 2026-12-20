@@ -1,0 +1,17 @@
+services:
+  claims:
+    build:
+      context: .
+      dockerfile: Dockerfile.temporal
+    command: ["python", "-B", "-m", "examples.claims"]
+    network_mode: none
+    read_only: true
+    tmpfs:
+      - /tmp:mode=1777
+    environment:
+      HOME: /tmp
+  outage:
+    build: .
+    command: ["python", "-B", "-m", "examples.claims", "--outage"]
+    network_mode: none
+    read_only: true
