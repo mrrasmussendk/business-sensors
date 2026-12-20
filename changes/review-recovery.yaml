@@ -1,0 +1,15 @@
+id: review-recovery
+reason: fix
+actor: mrrasmussendk
+acceptance:
+  - Persist unknown sensor outcomes for confirmed delivery and allow explicit linked re-evaluation.
+  - Authenticate claim and temporal captures with HMAC and reject unsigned or modified snapshots.
+  - Exercise PostgreSQL evidence and offline replay using the actual Orlog integration.
+delta:
+  add: []
+  remove: []
+tests:
+  modify:
+    - {test: tests/test_claims.py, reason: Compare authenticated captures against the original fixture payloads}
+    - {test: tests/test_temporal.py, reason: Validate temporal fixtures using a test-only authentication key}
+  delete: []
