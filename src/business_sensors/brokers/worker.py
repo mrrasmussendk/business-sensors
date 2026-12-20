@@ -21,7 +21,7 @@ class Broker(Protocol):
 
 def drain(host: Runtime, broker: Broker):
     """Leave a finding pending unless the publishing call confirmed success."""
-    for finding in host.pending():
+    for finding in host.pending() + host.pending_reviews():
         broker.publish(finding)
         host.acknowledge(finding["finding_id"])
 

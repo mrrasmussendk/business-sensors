@@ -49,7 +49,10 @@ class Context:
                 raise Unavailable("no recorded answer")
             reply = h.records[key]
         else:
-            reply = h.model(question, json.loads(encode(evidence)))
+            try:
+                reply = h.model(question, json.loads(encode(evidence)))
+            except Exception as exc:
+                raise Unavailable("model invocation failed") from exc
         if not isinstance(reply, dict):
             raise Unavailable("expected a model response object")
         h._put("answers", key, reply)

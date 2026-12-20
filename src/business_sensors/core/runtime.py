@@ -23,6 +23,8 @@ class Runtime:
           available INTEGER, body TEXT, PRIMARY KEY(tenant,id));
         CREATE INDEX IF NOT EXISTS history ON events(tenant,entity,topic,occurred);
         CREATE TABLE IF NOT EXISTS kv(bucket TEXT,k TEXT,v TEXT,PRIMARY KEY(bucket,k));
+        CREATE TABLE IF NOT EXISTS review_outbox(
+          id TEXT PRIMARY KEY,body TEXT,delivered INTEGER DEFAULT 0,retried INTEGER DEFAULT 0);
         CREATE TABLE IF NOT EXISTS outbox(id TEXT PRIMARY KEY,body TEXT);
         """)
 
@@ -45,8 +47,36 @@ class Runtime:
     def pending(self):
         return [json.loads(row[0]) for row in self.db.execute("SELECT body FROM outbox ORDER BY rowid")]
 
+    def pending_reviews(self):
+        return [json.loads(row[0]) for row in self.db.execute(
+            "SELECT body FROM review_outbox WHERE delivered=0 ORDER BY rowid")]
+
+    def retry(self, review_id, available):
+        """Reassess just the failed sensor with current knowledge at a new cutoff."""
+        with self.db:
+            self.db.execute("BEGIN IMMEDIATE")
+            row = self.db.execute("SELECT body FROM review_outbox WHERE id=? AND retried=0",
+                                  (review_id,)).fetchone()
+            if not row:
+                raise ValueError("Missing or previously retried review")
+            review = json.loads(row[0])
+            spec = next((s for s in self.sensors if (s.name, s.version) ==
+                         (review["sensor"], review["version"])), None)
+            if spec is None:
+                raise ValueError("Original sensor version required")
+            tenant = review["tenant"]
+            if available < self._get("clock", tenant, 0):
+                raise ValueError("Retry must use current knowledge")
+            body, = self.db.execute("SELECT body FROM events WHERE tenant=? AND id=?",
+                                    (tenant, review["original"])).fetchone()
+            event = Event(**dict(json.loads(body), id=digest(["retry", review_id]), available=available))
+            self._put("clock", tenant, available)
+            self.db.execute("UPDATE review_outbox SET retried=1 WHERE id=?", (review_id,))
+            return self._run(spec, event, review["original"])
+
     def acknowledge(self, finding_id):
         with self.db:
+            self.db.execute("UPDATE review_outbox SET delivered=1 WHERE id=?", (finding_id,))
             self.db.execute("DELETE FROM outbox WHERE id=?", (finding_id,))
 
     def ingest(self, event):
@@ -68,14 +98,24 @@ class Runtime:
             return [self._run(s, Event(**json.loads(body))) for s in self.sensors
                     if e.type in s.topics]
 
-    def _run(self, s, e):
+    def _run(self, s, e, original=None):
         ctx = Context(self, s, e)
         result = dict(sensor=s.name, version=s.version, event=e.id, tenant=e.tenant,
                       entity=e.entity, at=e.available, requests=ctx.requests)
+        if original is not None:
+            result["original"] = original
         try:
             finding = s.observe(e, ctx)
         except Unavailable as exc:
-            return dict(result, status="unknown", reason=str(exc))
+            token = digest(["unknown", s.name, s.version, e.tenant, e.id])
+            review = dict(result, status="unknown", reason=str(exc), finding_id=token,
+                          uncertain=True, original=original or e.id)
+            self.db.execute("INSERT INTO review_outbox(id,body) VALUES(?,?)", (token, encode(review)))
+            return review
+        return self._record(ctx, result, finding)
+
+    def _record(self, ctx: Context, result, finding):
+        s, e = ctx._spec, ctx._event
         self._put("memory", ctx._memory_key, ctx.memory)
         if finding is None:
             return dict(result, status="quiet")

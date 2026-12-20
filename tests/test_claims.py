@@ -7,7 +7,7 @@ from io import StringIO
 import json
 from types import SimpleNamespace
 from unittest import TestCase, skipUnless
-from unittest.mock import Mock
+from unittest.mock import Mock, patch
 
 from business_sensors import Event, Unavailable, Variant, load_sensor
 from business_sensors.connectors.claims import OrlogClaims
@@ -31,6 +31,7 @@ class Claims(TestCase):
     def setUp(self):
         self.plan = Variant(load_sensor(ROOT / "sensor.yaml"))
 
+    @patch.dict("os.environ", BUSINESS_SENSORS_HMAC_KEY="01" * 32)
     def test_recorded_and_live_have_same_contract(self):
         captured = [capture_claim(e, Recorded()) for e in reports(IDS)]
         rows = [json.loads(line) for line in (ROOT / "fixtures/events.jsonl").read_text().splitlines()]
@@ -69,7 +70,7 @@ class Claims(TestCase):
     def test_wrong_shape_and_wrong_scope(self):
         snap = capture_claim(RAW, Recorded())
         with self.assertRaises(Unavailable):
-            verdict_at(seal(RAW, dict(verdict="unknown")))
+            verdict_at(seal(RAW, dict(verdict="unknown"), key=bytes.fromhex("01" * 32)))
         for event in (RAW, replace(snap, entity="cards"), replace(snap, tenant="elsewhere"),
                       replace(snap, available=JUNE+1), replace(snap, id="different")):
             self.assertTrue(self.plan.run([event])["findings"][0]["uncertain"])

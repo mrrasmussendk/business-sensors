@@ -4,7 +4,7 @@ from pathlib import Path
 
 from ..core import Event, nonempty
 from ..core.claims import REJECTED
-from ..core.temporal import seal
+from ..core.temporal import capture_key, seal
 from .orlog import iso
 
 
@@ -30,13 +30,13 @@ class PostgresClaims:
 
     def capture(self, event: Event) -> Event:
         if event.tenant != self.tenant:
-            return seal(event, dict(verdict="INVALID"))
+            return seal(event, dict(verdict="INVALID"), key=capture_key())
         try:
             from orlog.errors import OrlogError
             from orlog.evidence import Claim, EvidenceLedger, Scope
             from orlog.postgres import PostgresEvidence
         except ImportError:
-            return seal(event, dict(verdict="UNAVAILABLE"))
+            return seal(event, dict(verdict="UNAVAILABLE"), key=capture_key())
         try:
             data = event.data
             nonempty(data["attribute"], data["citation"], data["value"])
@@ -52,4 +52,4 @@ class PostgresClaims:
             evidence = dict(verdict="UNAVAILABLE")
         except (ValueError, KeyError, TypeError, OverflowError):
             evidence = dict(verdict="INVALID")
-        return seal(event, evidence)
+        return seal(event, evidence, key=capture_key())
