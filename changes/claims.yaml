@@ -1,0 +1,14 @@
+id: claims
+reason: feature
+actor: mrrasmussendk
+acceptance:
+  - Allow optional tenant-scoped verification of structured claims and citations using Orlog and freeze results for offline replay.
+  - Demonstrate expired, wrong-service, contradicted and supported recovery claims without trusting the reporting agent.
+  - During an outage keep deterministic drill failures and route unverified claims to uncertain review.
+  - Provide a Docker proof of concept, YAML sensors, offline fixtures and sequence diagrams and run C-Lean before publishing.
+delta:
+  add: []
+  remove: []
+tests:
+  modify: []
+  delete: []
