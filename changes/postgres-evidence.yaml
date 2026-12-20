@@ -1,0 +1,14 @@
+id: postgres-evidence
+reason: feature
+actor: mrrasmussendk
+acceptance:
+  - Add optional tenant-scoped Orlog PostgreSQL evidence capture with a receipt and independent decision cutoffs for v0.9.
+  - Route incomplete or unavailable evidence to uncertain review and keep drill alerts independent.
+  - Demonstrate a missing result, a contradictory result, a changed source and offline replay with Docker and sequence diagrams.
+  - Test the receipt and failure paths and run C-Lean before publishing.
+delta:
+  add: []
+  remove: []
+tests:
+  modify: []
+  delete: []
