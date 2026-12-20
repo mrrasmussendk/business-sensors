@@ -174,3 +174,18 @@ and projected costs may need reassessment even when individual flags are false.
 The pack cannot infer missing incidents, economic estimates or legal scope.
 Over-capacity windows, invalid evidence and detected overlaps need manual
 follow-up. Repeated monthly reviews can remind on the same group.
+
+## Large client populations
+
+For dense populations, an incident can replace its `clients` list with
+`"client_index": "payments-v1", "client_bitmap": "b"`. The rightmost bit
+represents ordinal zero, so hexadecimal `b` means ordinals 0, 1 and 3.
+Use `"0"` for no clients. Keep the ordinal mapping stable and private in the
+source system. Never reuse an ordinal within an index.
+
+The pack combines masks with bitwise OR and counts set bits. Overlaps count
+once. A 100,000-position mask uses 25,000 hex characters. The limit per row
+is 2,500,000 characters. Mixed indexes or formats in a combined assessment
+require review. A mask is sensitive and can reveal membership. Use the
+original ID list for sparse populations where a bitmap would be larger.
+The monthly review still reads a bounded incident window into memory.

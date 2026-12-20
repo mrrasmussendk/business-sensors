@@ -30,7 +30,7 @@ class Context:
                AND available<=? AND occurred>=? AND id<>?
                ORDER BY occurred DESC, available DESC, rowid DESC LIMIT ?""",
             (e.tenant, e.entity, topic, self.now, self.now-days*DAY, e.id, limit))
-        return [Event(**json.loads(row[0])) for row in rows]
+        return [Event(**self._host.policy.unpack(row[0])) for row in rows]
 
     def investigate(self, question, evidence):
         """Only explicit evidence is passed to the configured model."""
@@ -50,10 +50,11 @@ class Context:
             reply = h.records[key]
         else:
             try:
-                reply = h.model(question, json.loads(encode(evidence)))
+                reply = h.model(question, h.policy.release(h.model, evidence))
             except Exception as exc:
                 raise Unavailable("model invocation failed") from exc
         if not isinstance(reply, dict):
             raise Unavailable("expected a model response object")
-        h._put("answers", key, reply)
+        if h.policy.record_answers:
+            h._put("answers", key, reply)
         return json.loads(encode(reply))
