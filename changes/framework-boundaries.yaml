@@ -1,0 +1,14 @@
+id: framework-boundaries
+reason: refactor
+actor: mrrasmussendk
+acceptance:
+  - Lead with the generic framework and separate the examples from the getting started path.
+  - Keep checkout-only runners that require examples out of the installed wheel.
+  - Preserve all six pack simulations, existing Docker commands and the installed knowledge demos.
+  - Verify the framework can be used without domain packs or example imports.
+delta:
+  add: []
+  remove: []
+tests:
+  modify: []
+  delete: []
