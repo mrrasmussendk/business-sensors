@@ -13,6 +13,7 @@ threshold works without an LLM, broker or knowledge server.
 | Knowledge provider | Read documents for sensors that need them | [OpenLore](packs/openlore/) |
 | Temporal facts | Resolve a cited value using its effective date and the decision cutoff | [Orlog or your own database](examples/temporal/README.md) |
 | Claim verification | Check a reporting agent's structured claim against its cited record | [Optional Orlog verifier](examples/claims/README.md) |
+| PostgreSQL evidence | Check whether a recovery report is missing a failed drill and replay the decision offline | [v0.9 Docker walkthrough](examples/evidence/README.md) |
 | Examples | Sample integrations, Docker scenarios and synthetic data | [Example guide](examples/README.md) |
 
 The framework accepts an **event** and runs the sensors subscribed to its type.

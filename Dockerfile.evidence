@@ -1,0 +1,10 @@
+FROM python:3.12-slim
+WORKDIR /app
+RUN pip install --no-cache-dir 'orlog[postgres] @ https://codeload.github.com/mrrasmussendk/Orlog/tar.gz/d30363a6ec2aedc7f1e77945979b807e1c4c1802'
+COPY pyproject.toml setup.py README.md LICENSE ./
+COPY src/ src/
+COPY packs/ packs/
+RUN pip install --no-cache-dir '.[yaml]' && mkdir /ledger && chown 10001:10001 /ledger
+COPY examples/ examples/
+USER 10001:10001
+ENTRYPOINT ["python", "-B", "-m", "examples.evidence"]

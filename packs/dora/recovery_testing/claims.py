@@ -14,6 +14,9 @@ def compile_sensor(doc):
         details = dict(report=event.id, service=event.entity, as_of=event.occurred, known_as_of=event.available)
         try:
             verdict = verdict_at(event)
+            evidence = event.data["evidence"]
+            if "snapshot_id" in evidence:
+                details.update(snapshot_id=evidence["snapshot_id"], reason=evidence["reason"])
             source = event.data["source"]
             if source["attribute"] != "restore_test" or source["value"] not in ("passed", "failed"):
                 raise Unavailable("Unexpected recovery claim")

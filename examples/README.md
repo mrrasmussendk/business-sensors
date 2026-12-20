@@ -6,6 +6,7 @@ data. For the reusable runtime and API, see the [framework guide](../README.md).
 - [Customer retention with Redis](#docker-proof-of-concept-for-customer-retention)
 - [Find lessons across teams](#dynamic-discovery)
 - [Check one known safeguard](#fixed-incident-lesson)
+- [Verify a recovery report against PostgreSQL and replay the receipt offline](evidence/README.md)
 - [Browse all DORA scenarios](#dora-examples)
 - [Build an independent extension](custom_sensor/README.md)
 
